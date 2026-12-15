@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUENTITOS · Registrar cuentos</title>
+<link rel="stylesheet" href="estilo/estilo.css">
+</head>
+<body>
+<header class="barra">
+  <p class="logo-mini"><span>C</span><span>U</span><span>E</span><span>N</span><span>T</span><span>I</span><span>T</span><span>O</span><span>S</span></p>
+  <div class="barra__acciones">
+    <span id="quien" class="quien"></span>
+    <a class="boton" href="../front/index.html">Ver la biblioteca</a>
+    <button class="boton" id="btn-salir" type="button">Salir</button>
+  </div>
+</header>
+
+<main class="panel">
+  <section class="tarjeta">
+    <h1>Registrar un cuento</h1>
+    <p class="sub">Rellena los datos de la pareja, sube la portada y las páginas, y el cuento aparece en la biblioteca.</p>
+    <p class="mensaje" id="estado-panel" role="status"></p>
+
+    <form id="form-cuento">
+      <div class="columnas">
+        <label>Título del cuento *
+          <input name="titulo" required placeholder="Ej.: El sol que guiñaba">
+        </label>
+        <label>Autores (la pareja) *
+          <input name="autores" required placeholder="Ej.: Ana y Luis">
+        </label>
+        <label>Género
+          <input name="genero" list="generos" placeholder="Aventura, Fantasía…">
+          <datalist id="generos">
+            <option value="Aventura"></option><option value="Fantasía"></option>
+            <option value="Animales"></option><option value="Para dormir"></option>
+            <option value="Humor"></option><option value="Valores"></option>
+          </datalist>
+        </label>
+        <label>Animación de las páginas
+          <select name="animacion">
+            <option value="">Sin animación</option>
+            <option value="flotar">Flotar</option>
+            <option value="saltar">Saltar</option>
+            <option value="girar">Girar</option>
+            <option value="aparecer">Aparecer</option>
+          </select>
+        </label>
+      </div>
+
+      <label>Descripción
+        <textarea name="descripcion" rows="3" placeholder="De qué trata el cuento, en una o dos frases…"></textarea>
+      </label>
+
+      <div class="columnas">
+        <label>Imagen de portada
+          <span class="botones-foto">
+            <label class="boton boton--foto">📷 Hacer foto
+              <input type="file" id="camara-portada" accept="image/*" capture="environment" hidden>
+            </label>
+            <label class="boton boton--foto">🖼 Elegir imagen
+              <input type="file" id="archivo-portada" accept="image/*" hidden>
+            </label>
+          </span>
+          <input name="imagenportada" placeholder="…o pega la dirección (URL) de la imagen">
+        </label>
+        <div class="previa" id="previa-portada" aria-hidden="true"><span>Vista previa de la portada</span></div>
+        <label>Sonido (opcional)
+          <input name="sonido" placeholder="Dirección (URL) del audio del cuento">
+        </label>
+      </div>
+
+      <h2>Páginas del cuento</h2>
+      <p class="sub">Una imagen por página, en orden. El número de páginas se cuenta solo.</p>
+      <div id="paginas"></div>
+      <button class="boton" id="btn-anadir-pagina" type="button">＋ Añadir otra página</button>
+
+      <button class="boton boton--principal boton--grande" type="submit">Guardar el cuento en la biblioteca</button>
+      <p class="mensaje" id="mensaje-guardar" role="status"></p>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Cuentos ya registrados</h2>
+    <div id="lista-cuentos" class="lista"></div>
+  </section>
+</main>
+
+<template id="plantilla-pagina">
+  <fieldset class="pagina">
+    <legend></legend>
+    <label>Imagen de la página
+      <span class="botones-foto">
+        <label class="boton boton--foto">📷 Hacer foto
+          <input type="file" class="camara-pagina" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="boton boton--foto">🖼 Elegir imagen
+          <input type="file" class="archivo-pagina" accept="image/*" hidden>
+        </label>
+      </span>
+      <input class="url-pagina" placeholder="…o pega la dirección (URL) de la imagen">
+    </label>
+    <div class="previa previa--pagina"><span>Vista previa</span></div>
+    <button class="enlace quitar-pagina" type="button">Quitar esta página</button>
+  </fieldset>
+</template>
+
+<script src="javascript/codigo.js"></script>
+</body>
+</html>
