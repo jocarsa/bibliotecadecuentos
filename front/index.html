@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>CUENTITOS — Biblioteca de cuentos infantiles</title>
+<meta name="description" content="Biblioteca de cuentos infantiles: abre un libro, lee sus páginas y escucha la historia.">
+<link rel="stylesheet" href="estilo/estilo.css">
+</head>
+<body>
+<main>
+
+  <!-- ================= INTRO ================= -->
+  <section class="vista intro" id="vista-intro" aria-label="Portada de CUENTITOS">
+    <video id="video-intro" class="intro__video" autoplay muted playsinline preload="auto"
+           poster="assets/poster.jpg" aria-label="Animación de apertura: un sol sonriente se convierte en un libro de cuentos abierto">
+      <source src="assets/intro-cuentitos.mp4" type='video/mp4; codecs="avc1.64001f"'>
+      <source src="assets/intro-cuentitos.webm" type='video/webm; codecs="vp9"'>
+    </video>
+
+    <div class="intro__titulo" id="bloque-titulo" aria-hidden="true">
+      <h1 class="logo-letras" aria-label="CUENTITOS"><span aria-hidden="true">C</span><span aria-hidden="true">U</span><span aria-hidden="true">E</span><span aria-hidden="true">N</span><span aria-hidden="true">T</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">O</span><span aria-hidden="true">S</span></h1>
+      <p class="intro-sub">Biblioteca de cuentos infantiles</p>
+      <p class="intro-frase"><span class="intro-frase__linha">Cada cuento empieza </span><span class="intro-frase__linha">con una <strong class="frase-pagina">página en blanco</strong>… </span><span class="intro-frase__linha">y termina en una <strong class="frase-aventura">aventura</strong>.</span></p>
+      <div>
+        <button type="button" class="btn-imagem btn-empezar" id="btn-empezar" aria-label="¡Empezar! Entrar en la biblioteca">
+          <img class="recurso" src="recursos/boton-empezar.webp" alt="" aria-hidden="true" draggable="false">
+        </button>
+      </div>
+      <div>
+        <button type="button" class="link-admin" data-admin>
+          <img class="recurso" src="recursos/login-candado.webp" alt="" aria-hidden="true">
+          <span>Panel del administrador</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="boton-fantasma intro__saltar" id="btn-saltar" type="button">Saltar intro</button>
+    <button class="boton-fantasma intro__repetir" id="btn-repetir" type="button" hidden>↺ Ver la animación otra vez</button>
+    <button class="intro__bajar" id="indicador-bajar" type="button" aria-label="Entrar en la biblioteca" hidden><span aria-hidden="true"></span></button>
+  </section>
+
+  <!-- ================= BIBLIOTECA ================= -->
+  <section class="vista biblio" id="vista-biblioteca" aria-label="Biblioteca de cuentos" hidden>
+    <div class="biblio-inner">
+      <div class="barra-topo">
+        <button type="button" class="marca" id="btn-portada" aria-label="CUENTITOS, volver a la portada"><img class="marca-logo" src="assets/logo-cuentitos.webp" alt="" aria-hidden="true" draggable="false"></button>
+      </div>
+
+      <div class="banner">
+        <div class="banner-luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="banner-texto">
+          <h1>Érase una vez<span>…</span></h1>
+          <p>Abre un libro y descubre la próxima historia.</p>
+          <button type="button" class="btn-explorar" id="btn-explorar">Explorar la estantería
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <img class="recurso" src="recursos/libro-abierto.webp" alt="Libro abierto con un árbol, nubes y estrellas de fieltro">
+      </div>
+
+      <div class="biblio-cabeca">
+        <h2 id="tit-estanteria" tabindex="-1">Estantería de cuentos</h2>
+        <div class="busca" role="search">
+          <label for="campo-busca">
+            <img class="recurso" src="recursos/lupa-buscar.webp" alt="" aria-hidden="true">
+            <span>Buscar por título</span>
+          </label>
+          <input id="campo-busca" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Escribe un título…" aria-controls="grade-contos">
+          <label for="campo-genero"><span>Género</span></label>
+          <select id="campo-genero" aria-controls="grade-contos">
+            <option value="">Todos los géneros</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="biblio-info">
+        <p class="contagem" id="contagem" role="status" aria-live="polite"></p>
+        <p class="ajuda-cursor">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>
+          <span class="ajuda-raton">Pasa el cursor para abrir y haz clic para leer</span>
+          <span class="ajuda-tactil">Toca un libro para leerlo</span>
+        </p>
+      </div>
+      <div class="grade" id="grade-contos"></div>
+
+      <div class="vazio" id="sem-resultado" hidden>
+        <img class="recurso" src="recursos/libro-abierto.webp" alt="" aria-hidden="true">
+        <h3 id="vazio-titulo">No hay cuentos con ese título</h3>
+        <p id="vazio-texto">Prueba con otra palabra o mira todos los libros de la estantería.</p>
+        <button type="button" class="btn-verde" id="btn-todos">Ver todos los libros</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEITOR (livro aberto sobre a biblioteca) ================= -->
+  <section class="bc-lectura" id="vista-leitor" role="dialog" aria-modal="true" aria-label="Lectura" hidden>
+    <div class="bc-fondo" id="leitor-fondo"></div>
+    <div class="bc-atril" id="leitor-atril">
+      <div class="bc-utiles">
+        <button type="button" class="btn-casa" id="btn-inicio" aria-label="Cerrar el libro y volver a la biblioteca">
+          <img class="recurso" src="recursos/casa-inicio.webp" alt="" aria-hidden="true">
+          <span id="btn-inicio-texto">Inicio</span>
+        </button>
+        <h1 class="leitor-titulo" id="leitor-titulo" tabindex="-1"></h1>
+        <button type="button" class="btn-imagem btn-escuchar" id="btn-escuchar"
+                aria-label="Escuchar el cuento" aria-pressed="false">
+          <img class="recurso" src="recursos/boton-escuchar.webp" alt="" aria-hidden="true">
+        </button>
+        <p class="audio-estado" id="audio-estado" role="status" aria-live="polite"></p>
+        <audio id="audio-conto" preload="none"></audio>
+      </div>
+      <div class="bc-mesa" id="leitor-mesa" aria-hidden="true"></div>
+      <div class="bc-nav">
+        <button type="button" class="btn-pagina" id="btn-anterior" aria-label="Página anterior">
+          <img class="recurso virada" src="recursos/flecha-siguiente.webp" alt="" aria-hidden="true">
+          <span>Anterior</span>
+        </button>
+        <span class="contador" id="contador" aria-hidden="true"></span>
+        <button type="button" class="btn-pagina" id="btn-siguiente" aria-label="Página siguiente">
+          <span id="btn-siguiente-texto">Siguiente</span>
+          <img class="recurso" src="recursos/flecha-siguiente.webp" alt="" aria-hidden="true">
+        </button>
+      </div>
+      <div class="bc-solo-voz" id="leitor-voz" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </section>
+
+  <!-- ================= LOGIN ADMIN ================= -->
+  <section class="vista admin" id="vista-login" aria-label="Entrar en el panel del administrador" hidden>
+    <div class="admin-inner estrecho">
+      <button type="button" class="marca" data-ir-intro aria-label="CUENTITOS, volver a la portada"><img class="marca-logo" src="assets/logo-cuentitos-noche.webp" alt="" aria-hidden="true" draggable="false"></button>
+      <div class="tarjeta-admin">
+        <div class="admin-cabeca">
+          <img class="recurso candado" src="recursos/login-candado.webp" alt="" aria-hidden="true">
+          <h1 id="login-titulo" tabindex="-1">Panel del administrador</h1>
+        </div>
+        <p class="aviso-demo">Demostración: entra con cualquier usuario y contraseña. Nada se guarda fuera de esta página.</p>
+        <form id="form-login" novalidate>
+          <div class="campo">
+            <label for="login-usuario">Usuario</label>
+            <input id="login-usuario" type="text" autocomplete="username" placeholder="Tu usuario">
+          </div>
+          <div class="campo">
+            <label for="login-clave">Contraseña</label>
+            <input id="login-clave" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+          </div>
+          <p class="error-form" id="login-error" role="alert" hidden></p>
+          <button type="submit" class="btn-imagem btn-entrar" aria-label="Entrar en el panel del administrador">
+            <img class="recurso" src="recursos/boton-entrar.webp" alt="" aria-hidden="true">
+          </button>
+        </form>
+        <button type="button" class="enlace-admin" id="ir-crear">¿No tienes cuenta? Crear cuenta con el código de la sala</button>
+      </div>
+      <button type="button" class="volver-intro" data-ir-intro>← Volver a la portada</button>
+    </div>
+  </section>
+
+  <!-- ================= CREAR CUENTA ================= -->
+  <section class="vista admin" id="vista-crear" aria-label="Crear cuenta de administrador" hidden>
+    <div class="admin-inner estrecho">
+      <button type="button" class="marca" data-ir-intro aria-label="CUENTITOS, volver a la portada"><img class="marca-logo" src="assets/logo-cuentitos-noche.webp" alt="" aria-hidden="true" draggable="false"></button>
+      <div class="tarjeta-admin">
+        <div class="admin-cabeca">
+          <img class="recurso candado" src="recursos/login-candado.webp" alt="" aria-hidden="true">
+          <h1 id="crear-titulo" tabindex="-1">Crear cuenta</h1>
+          <p>Para crear tu cuenta necesitas el código de invitación de tu sala.</p>
+        </div>
+        <p class="aviso-demo">Demostración: cualquier usuario, contraseña y código sirven. Nada se guarda fuera de esta página.</p>
+        <form id="form-crear" novalidate>
+          <div class="campo">
+            <label for="crear-usuario">Usuario</label>
+            <input id="crear-usuario" type="text" autocomplete="username" placeholder="Elige un usuario">
+          </div>
+          <div class="campo">
+            <label for="crear-clave">Contraseña</label>
+            <input id="crear-clave" type="password" autocomplete="new-password" placeholder="Elige una contraseña">
+          </div>
+          <div class="campo">
+            <label for="crear-codigo">Código de invitación de la sala</label>
+            <input id="crear-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="El código que te dio tu sala">
+            <p class="ayuda">Sin el código no se puede crear la cuenta.</p>
+          </div>
+          <p class="error-form" id="crear-error" role="alert" hidden></p>
+          <button type="submit" class="btn-imagem btn-registrar" aria-label="Registrar la cuenta y entrar en el panel">
+            <img class="recurso" src="recursos/boton-registrar.webp" alt="" aria-hidden="true">
+          </button>
+        </form>
+        <button type="button" class="enlace-admin" id="ir-login">Ya tengo cuenta, quiero entrar</button>
+      </div>
+      <button type="button" class="volver-intro" data-ir-intro>← Volver a la portada</button>
+    </div>
+  </section>
+
+  <!-- ================= PANEL ADMIN ================= -->
+  <section class="vista admin" id="vista-panel" aria-label="Panel del administrador" hidden>
+    <div class="admin-inner">
+      <div class="panel-topo">
+        <div>
+          <h1 id="panel-titulo" tabindex="-1">Panel del administrador</h1>
+          <p class="panel-saludo" id="panel-saludo"></p>
+        </div>
+        <div class="panel-acciones">
+          <button type="button" class="btn-navy" id="btn-ver-biblioteca">
+            <img class="recurso" src="recursos/libro-abierto.webp" alt="" aria-hidden="true">
+            <span>Ver la biblioteca</span>
+          </button>
+          <button type="button" class="btn-navy btn-salir" id="btn-salir">Salir</button>
+        </div>
+      </div>
+      <p class="aviso-demo">Demostración sin servidor: los cuentos que añadas, ocultes o elimines viven solo en esta página y se pierden al recargarla.</p>
+
+      <h2 class="seccion">Cuentos de la biblioteca</h2>
+      <p class="seccion-sub" id="panel-contagem" role="status" aria-live="polite"></p>
+      <div class="lista-admin" id="lista-admin"></div>
+      <div class="vazio" id="panel-vazio" hidden>
+        <img class="recurso" src="recursos/libro-abierto.webp" alt="" aria-hidden="true">
+        <h3>Todavía no hay cuentos</h3>
+        <p>Añade el primero con el formulario de abajo y aparecerá en la estantería.</p>
+      </div>
+
+      <div class="tarjeta-admin">
+        <div class="form-cabeca">
+          <img class="recurso lapiz" src="recursos/lapiz-registrar.webp" alt="" aria-hidden="true">
+          <div>
+            <h2>Nuevo cuento</h2>
+            <p>Al guardarlo aparece enseguida en la biblioteca de los niños.</p>
+          </div>
+        </div>
+        <form id="form-conto" novalidate>
+          <div class="form-grelha">
+            <div class="campo">
+              <label for="conto-titulo">Título del cuento</label>
+              <input id="conto-titulo" type="text" autocomplete="off" placeholder="Ej.: El zorro y la luna">
+            </div>
+            <div class="campo">
+              <label for="conto-autor">Autor o dupla</label>
+              <input id="conto-autor" type="text" autocomplete="off" placeholder="Ej.: Ana y Luis">
+            </div>
+          </div>
+          <div class="form-grelha">
+          <div class="campo">
+            <label for="conto-categoria">Categoría</label>
+            <select id="conto-categoria">
+              <option>Fantasía</option>
+              <option>Aventura</option>
+              <option>Animales</option>
+              <option>Amistad</option>
+              <option>Naturaleza</option>
+              <option>Espacio</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="conto-animacion">Movimiento de la ilustración</label>
+            <select id="conto-animacion">
+              <option value="">Sin movimiento</option>
+              <option value="flotar">Flotar</option>
+              <option value="saltar">Saltar</option>
+              <option value="girar">Girar</option>
+              <option value="aparecer">Aparecer</option>
+            </select>
+          </div>
+          </div>
+          <div class="campo">
+            <span class="etiqueta" id="etiqueta-capa">Portada (foto o dibujo)</span>
+            <div class="subida">
+              <input id="conto-capa" type="file" accept="image/*" aria-label="Portada (foto o dibujo)">
+              <p class="ayuda">Si no subes portada, se usa el libro de fieltro.</p>
+              <img class="previa" id="capa-previa" alt="Vista previa de la portada" hidden>
+              <div><button type="button" class="btn-quitar" id="btn-quitar-capa" hidden>Quitar la portada</button></div>
+            </div>
+          </div>
+          <div id="paginas-form"></div>
+          <button type="button" class="btn-anadir-pagina" id="btn-anadir-pagina">＋ Añadir otra página</button>
+          <p class="error-form" id="conto-error" role="alert" hidden></p>
+          <div class="exito-form" id="conto-exito" role="status" hidden>
+            <span id="conto-exito-texto"></span>
+            <div class="acciones">
+              <button type="button" class="btn-verde" id="btn-exito-biblioteca">Ver en la biblioteca</button>
+              <button type="button" class="btn-cancelar" id="btn-exito-otro">Añadir otro cuento</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-imagem btn-registrar" aria-label="Guardar el cuento en la biblioteca">
+            <img class="recurso" src="recursos/boton-registrar.webp" alt="" aria-hidden="true">
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-fondo" id="modal-eliminar" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-texto">
+    <h2 id="modal-titulo">¿Eliminar este cuento?</h2>
+    <p id="modal-texto"></p>
+    <div class="acciones">
+      <button type="button" class="btn-cancelar" id="modal-cancelar">Cancelar</button>
+      <button type="button" class="btn-eliminar" id="modal-confirmar">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><style>.intro__titulo{opacity:1;visibility:visible;transform:none;pointer-events:auto}#btn-saltar{display:none}</style></noscript>
+
+<script src="javascript/codigo.js"></script>
+</body>
+</html>
