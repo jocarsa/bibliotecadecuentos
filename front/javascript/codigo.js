@@ -104,6 +104,9 @@
     /* El fotograma final queda visible al lado del título tanto si el
        vídeo terminó solo como si se saltó la intro. */
     introFinal.hidden = false;
+    /* No telemóvel, esta classe faz a cena subir para o topo e deixar
+       o bloco do título por baixo (no desktop não muda nada). */
+    vistaIntro.classList.add("titulo-visivel");
     bloqueTitulo.classList.add("visible");
     bloqueTitulo.setAttribute("aria-hidden", "false");
     btnSaltar.hidden = true;
@@ -135,6 +138,7 @@
   btnRepetir.addEventListener("click", function(){
     tituloMostrado = false;
     introFinal.hidden = true;
+    vistaIntro.classList.remove("titulo-visivel");
     bloqueTitulo.classList.remove("visible");
     bloqueTitulo.setAttribute("aria-hidden", "true");
     btnRepetir.hidden = true;
