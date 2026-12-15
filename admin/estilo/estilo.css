@@ -1,0 +1,62 @@
+/* CUENTITOS — panel del administrador (registrar cuentos)
+   Misma identidad que la vista del usuario: papel crema y colores del logo. */
+:root{
+  --papel:#f4ead8;--papel-claro:#fbf6ea;--tinta:#33302a;--sol:#f5b921;
+  --coral:#f2603e;--verde:#2e9e77;--azul:#1ca9d6;--sombra:0 18px 40px rgba(90,70,40,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);
+  font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,sans-serif}
+.logo-mini{margin:0;font-size:1.9rem;font-weight:900;letter-spacing:.02em}
+.logo-mini span:nth-child(1),.logo-mini span:nth-child(2),.logo-mini span:nth-child(6){color:var(--coral)}
+.logo-mini span:nth-child(3),.logo-mini span:nth-child(7){color:#f9b233}
+.logo-mini span:nth-child(4),.logo-mini span:nth-child(8),.logo-mini span:nth-child(9){color:var(--verde)}
+.logo-mini span:nth-child(5){color:var(--azul)}
+.centro{min-height:100svh;display:grid;place-items:center;padding:20px}
+.tarjeta{background:var(--papel-claro);border-radius:26px;box-shadow:var(--sombra);padding:30px clamp(18px,4vw,38px)}
+.acceso{width:min(460px,100%);text-align:center}
+.acceso form{display:grid;gap:16px;margin-top:20px;text-align:left}
+h1{margin:.35em 0 .15em;font-size:clamp(1.7rem,4vw,2.3rem)}
+h2{margin:1.4em 0 .3em}
+.sub{color:#7a7263;line-height:1.55;margin:.2em 0 1em}
+label{display:grid;gap:7px;font-weight:700}
+input,select,textarea{
+  font:inherit;font-weight:400;padding:.72em 1em;border:3px solid #e3d5ba;border-radius:16px;
+  background:#fff;outline:none;width:100%;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--sol)}
+.boton{
+  display:inline-block;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:700;
+  color:var(--tinta);background:#fff;border-radius:999px;padding:.75em 1.4em;
+  box-shadow:0 6px 0 rgba(90,70,40,.18);transition:transform .15s;
+}
+.boton:hover{transform:translateY(-2px)}
+.boton--principal{background:var(--sol)}
+.boton--grande{width:100%;font-size:1.2rem;padding:.9em;margin-top:22px}
+.botones-foto{display:flex;gap:10px;flex-wrap:wrap}
+.boton--foto{cursor:pointer;background:#fdeecb}
+.enlace{display:block;margin:14px auto 0;background:none;border:0;cursor:pointer;
+  font:inherit;font-weight:700;color:#7a7263;text-decoration:none;text-align:center}
+.enlace:hover{color:var(--tinta);text-decoration:underline}
+.mensaje{min-height:1.4em;font-weight:700;margin:.4em 0}
+.mensaje.ok{color:var(--verde)} .mensaje.error{color:#c0392b} .mensaje.demo{color:#b07d10}
+
+.barra{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:18px clamp(16px,4vw,40px)}
+.barra__acciones{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quien{font-weight:800;color:#7a7263}
+.panel{max-width:980px;margin:0 auto;padding:6px 18px 60px;display:grid;gap:26px}
+.columnas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px}
+#form-cuento{display:grid;gap:16px}
+.previa{display:grid;place-items:center;min-height:120px;border:3px dashed #e3d5ba;border-radius:16px;
+  color:#b7a888;font-weight:700;overflow:hidden;background:#fff}
+.previa img{width:100%;height:100%;max-height:220px;object-fit:cover;display:block}
+.pagina{border:3px solid #efe2c8;border-radius:20px;padding:18px;margin:0 0 16px;display:grid;gap:12px;background:#fff}
+.pagina legend{font-weight:900;padding:0 10px;color:var(--coral)}
+.lista{display:grid;gap:12px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  background:#fff;border:3px solid #efe2c8;border-radius:18px;padding:14px 18px}
+.fila strong{font-size:1.08rem}
+.fila small{display:block;color:#7a7263;font-weight:700;margin-top:2px}
+.boton--borrar{background:#ffe3d9;box-shadow:0 6px 0 rgba(192,57,43,.18)}
+.vacio{color:#7a7263;font-weight:700}

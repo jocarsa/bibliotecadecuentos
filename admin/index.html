@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUENTITOS · Panel del administrador</title>
+<link rel="stylesheet" href="estilo/estilo.css">
+</head>
+<body>
+<main class="centro">
+  <section class="tarjeta acceso">
+    <p class="logo-mini"><span>C</span><span>U</span><span>E</span><span>N</span><span>T</span><span>I</span><span>T</span><span>O</span><span>S</span></p>
+    <h1>Panel del administrador</h1>
+    <p class="sub">Entra para registrar los cuentos de cada pareja en la biblioteca.</p>
+
+    <form id="form-login">
+      <label>Usuario
+        <input name="usuario" required autocomplete="username" placeholder="Tu usuario">
+      </label>
+      <label>Contraseña
+        <input name="contrasena" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+      </label>
+      <label id="campo-personas" hidden>Nombres de la pareja
+        <input name="personas" placeholder="Ej.: Ana y Luis">
+      </label>
+      <label id="campo-codigo" hidden>Código de invitación de la sala
+        <input name="codigo" placeholder="El código que te dio tu profesor">
+      </label>
+      <button class="boton boton--principal" type="submit" id="btn-entrar">Entrar al panel</button>
+      <p class="mensaje" id="mensaje-login" role="status"></p>
+    </form>
+
+    <button class="enlace" id="btn-primera-cuenta" type="button">¿Todavía no tienes cuenta? Crear mi cuenta</button>
+    <a class="enlace" href="../front/index.html">← Volver a la biblioteca</a>
+  </section>
+</main>
+<script src="javascript/codigo.js"></script>
+</body>
+</html>

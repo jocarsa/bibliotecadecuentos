@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CUENTITOS · Biblioteca de cuentos infantiles</title>
+<meta name="description" content="Biblioteca de cuentos infantiles hechos en clase: entra, elige un cuento y pasa las páginas.">
+<link rel="icon" href="estilo/Logos%20app%20contos%20infantis%20-%20DAM%20CEAC.png">
+<link rel="stylesheet" href="estilo/estilo.css">
+</head>
+<body>
+
+<!-- ============ INTRO ANIMADA: un cuento que nace del logo ============ -->
+<header class="intro" id="intro">
+  <video id="video-intro" class="intro__video" autoplay muted playsinline preload="auto"
+         poster="assets/poster.jpg" aria-label="Animación de apertura: un sol sonriente se convierte en un libro de cuentos abierto">
+    <source src="assets/intro-cuentitos.mp4" type="video/mp4">
+  </video>
+
+  <div class="intro__titulo" id="bloque-titulo" aria-hidden="true">
+    <h1 class="logo" aria-label="CUENTITOS">
+      <span>C</span><span>U</span><span>E</span><span>N</span><span>T</span><span>I</span><span>T</span><span>O</span><span>S</span>
+    </h1>
+    <p class="intro__subtitulo">Biblioteca de cuentos infantiles</p>
+    <p class="intro__frase">Cada cuento empieza con una página en blanco…<br>y termina en una aventura.</p>
+    <a class="boton boton--principal boton--empezar" href="#biblioteca">¡Empezar! →</a>
+    <a class="intro__admin" href="../admin/index.html">🔐 Panel del administrador · registrar cuentos</a>
+  </div>
+
+  <button class="boton boton--fantasma intro__saltar" id="btn-saltar" type="button">Saltar intro</button>
+  <button class="boton boton--fantasma intro__repetir" id="btn-repetir" type="button" hidden>↺ Ver la animación otra vez</button>
+
+  <a class="intro__bajar" id="indicador-bajar" href="#biblioteca" aria-label="Bajar a la biblioteca" hidden>
+    <span></span>
+  </a>
+</header>
+
+<!-- ============ BIBLIOTECA (datos de listarcuentos.php) ============ -->
+<main class="biblioteca" id="biblioteca">
+  <div class="biblioteca__cabecera">
+    <h2>Elige tu cuento</h2>
+    <p id="estado-conexion" class="estado" role="status">Buscando cuentos en la base de datos…</p>
+  </div>
+
+  <div class="herramientas">
+    <label class="buscador">
+      <span class="sr-only">Buscar un cuento</span>
+      <input id="buscador" type="search" placeholder="Buscar por título o autor…" autocomplete="off">
+    </label>
+    <div class="filtros" id="filtros-genero" role="group" aria-label="Filtrar por género"></div>
+  </div>
+
+  <section class="rejilla" id="rejilla-cuentos" aria-live="polite"></section>
+  <p class="vacio" id="mensaje-vacio" hidden>Todavía no hay cuentos aquí. ¡Sube el primero desde el panel de administración!</p>
+</main>
+
+<footer class="pie">
+  <p><strong>CUENTITOS</strong> · Proyecto de clase — cuentos hechos por parejas, para leer y escuchar.</p>
+</footer>
+
+<!-- ============ LECTOR (datos de damepagina.php) ============ -->
+<div class="lector" id="lector" hidden role="dialog" aria-modal="true" aria-labelledby="lector-titulo">
+  <div class="lector__fondo" data-cerrar></div>
+  <div class="lector__libro">
+    <button class="lector__cerrar" type="button" data-cerrar aria-label="Cerrar el cuento">✕</button>
+    <h3 id="lector-titulo"></h3>
+    <p class="lector__autores" id="lector-autores"></p>
+
+    <figure class="lector__pagina" id="lector-pagina">
+      <img id="lector-imagen" alt="">
+      <figcaption id="lector-texto"></figcaption>
+    </figure>
+
+    <audio id="lector-sonido" controls hidden></audio>
+
+    <div class="lector__controles">
+      <button class="boton" id="btn-anterior" type="button">← Anterior</button>
+      <span id="lector-contador" aria-live="polite"></span>
+      <button class="boton boton--principal" id="btn-siguiente" type="button">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<script src="javascript/codigo.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+/* CUENTITOS — vista del usuario (Wilamys: animación + conexión)
+   Paleta tomada del vídeo/logo: papel crema, amarillo sol, coral, verde, azul. */
+:root{
+  --papel:#f4ead8;
+  --papel-claro:#fbf6ea;
+  --tinta:#33302a;
+  --sol:#f5b921;
+  --coral:#ef6f5c;
+  --verde:#5da271;
+  --azul:#5b9bd5;
+  --turquesa:#4fb3a9;
+  --sombra:0 18px 40px rgba(90,70,40,.18);
+  --radio:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,sans-serif;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Intro animada ---------- */
+.intro{
+  position:relative;min-height:100svh;overflow:hidden;
+  background:var(--papel);display:grid;place-items:center;
+}
+.intro__video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain; /* el fondo del vídeo es papel: se funde con la página */
+  background:var(--papel);
+}
+.intro__titulo{
+  position:relative;z-index:2;text-align:left;
+  margin-left:auto;margin-right:6vw;max-width:480px;padding:24px;
+  opacity:0;transform:translateY(26px);pointer-events:none;
+  transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.3,1.2);
+}
+.intro__titulo.visible{opacity:1;transform:none;pointer-events:auto}
+.logo{
+  margin:0;font-size:clamp(3rem,8vw,5.6rem);letter-spacing:.02em;line-height:1;
+  font-weight:900;text-shadow:0 3px 0 rgba(255,255,255,.65);
+}
+.logo span{display:inline-block;animation:salto .7s cubic-bezier(.2,.9,.3,1.4) both}
+/* colores exactos de las letras del logo CUENTITOS que ya está en estilo/ */
+.logo span:nth-child(1){color:#f2603e;animation-delay:.05s}
+.logo span:nth-child(2){color:#f2603e;animation-delay:.13s}
+.logo span:nth-child(3){color:#f9b233;animation-delay:.21s}
+.logo span:nth-child(4){color:#2e9e77;animation-delay:.29s}
+.logo span:nth-child(5){color:#1ca9d6;animation-delay:.37s}
+.logo span:nth-child(6){color:#f2603e;animation-delay:.45s}
+.logo span:nth-child(7){color:#f9b233;animation-delay:.53s}
+.logo span:nth-child(8){color:#2e9e77;animation-delay:.61s}
+.logo span:nth-child(9){color:#2e9e77;animation-delay:.69s}
+@keyframes salto{from{transform:translateY(34px) rotate(-6deg) scale(.6);opacity:0}
+                 to{transform:none;opacity:1}}
+.intro__subtitulo{font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:700;margin:.4em 0 .2em}
+.intro__frase{font-size:1.05rem;line-height:1.55;color:#5c564a;margin:0 0 1.4em}
+
+.boton{
+  display:inline-block;border:0;cursor:pointer;text-decoration:none;
+  font:inherit;font-weight:700;color:var(--tinta);
+  background:#fff;border-radius:999px;padding:.8em 1.5em;
+  box-shadow:0 6px 0 rgba(90,70,40,.18);transition:transform .15s,box-shadow .15s;
+}
+.boton:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(90,70,40,.18)}
+.boton:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,70,40,.18)}
+.boton--principal{background:var(--sol)}
+.boton--empezar{
+  font-size:1.45rem;padding:.85em 1.9em;border:4px solid #fff;
+  box-shadow:0 10px 0 rgba(90,70,40,.22),0 22px 38px rgba(245,185,33,.45);
+  animation:latir 1.8s ease-in-out infinite;
+}
+@keyframes latir{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+.intro__admin{
+  display:block;margin-top:18px;font-weight:700;font-size:.98rem;
+  color:#7a7263;text-decoration:none;
+}
+.intro__admin:hover{color:var(--tinta);text-decoration:underline}
+.boton--fantasma{background:rgba(255,255,255,.75);box-shadow:none;font-size:.9rem;padding:.55em 1.1em}
+.intro__saltar{position:absolute;z-index:3;right:18px;bottom:18px}
+.intro__repetir{position:absolute;z-index:3;left:18px;bottom:18px}
+.intro__bajar{
+  position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);
+  width:34px;height:54px;border:3px solid #b7a888;border-radius:999px;
+}
+.intro__bajar span{
+  display:block;width:8px;height:8px;margin:8px auto;border-radius:50%;
+  background:var(--coral);animation:bajar 1.6s ease-in-out infinite;
+}
+@keyframes bajar{0%,100%{transform:translateY(0);opacity:1}60%{transform:translateY(22px);opacity:.2}}
+
+/* ---------- Biblioteca ---------- */
+.biblioteca{max-width:1180px;margin:0 auto;padding:64px 20px 30px}
+.biblioteca__cabecera{text-align:center}
+.biblioteca__cabecera h2{font-size:clamp(2rem,5vw,3rem);margin:0}
+.estado{color:#7a7263}
+.estado.ok{color:var(--verde);font-weight:700}
+.estado.demo{color:#b07d10;font-weight:700}
+.herramientas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin:26px 0 34px}
+.buscador input{
+  font:inherit;padding:.75em 1.2em;border:3px solid #e3d5ba;border-radius:999px;
+  background:var(--papel-claro);min-width:min(340px,82vw);outline:none;
+}
+.buscador input:focus{border-color:var(--sol)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.filtro{
+  font:inherit;font-weight:700;cursor:pointer;border:3px solid #e3d5ba;background:#fff;
+  border-radius:999px;padding:.45em 1.05em;
+}
+.filtro.activo{background:var(--verde);border-color:var(--verde);color:#fff}
+
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}
+.tarjeta{
+  background:var(--papel-claro);border-radius:var(--radio);overflow:hidden;cursor:pointer;
+  box-shadow:var(--sombra);border:0;padding:0;text-align:left;font:inherit;color:inherit;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.3);
+  animation:aparecer .6s ease both;
+}
+.tarjeta:hover,.tarjeta:focus-visible{transform:translateY(-8px) rotate(-.6deg)}
+@keyframes aparecer{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tarjeta__portada{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;position:relative}
+.tarjeta__portada img{width:100%;height:100%;object-fit:cover;display:block}
+.tarjeta__sol{
+  width:92px;height:92px;border-radius:50%;background:var(--sol);position:relative;
+  box-shadow:0 0 0 14px rgba(245,185,33,.25);
+}
+.tarjeta__sol::before,.tarjeta__sol::after{
+  content:"";position:absolute;top:34px;width:9px;height:14px;border-radius:99px;background:var(--tinta);
+}
+.tarjeta__sol::before{left:26px}.tarjeta__sol::after{right:26px}
+.tarjeta__cuerpo{padding:16px 18px 20px}
+.tarjeta__genero{
+  display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  background:#fdeecb;color:#96690a;border-radius:999px;padding:.25em .8em;
+}
+.tarjeta h3{margin:.5em 0 .25em;font-size:1.3rem;line-height:1.2}
+.tarjeta__autores{margin:0;color:#7a7263;font-weight:700}
+.tarjeta__descripcion{margin:.6em 0 0;line-height:1.5;color:#5c564a}
+.tarjeta__meta{margin-top:12px;font-size:.9rem;color:#7a7263}
+.vacio{text-align:center;font-size:1.15rem;color:#7a7263;padding:40px 0}
+.pie{text-align:center;color:#7a7263;padding:34px 20px 46px}
+
+/* ---------- Lector de páginas ---------- */
+.lector{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
+.lector[hidden]{display:none}
+.lector__fondo{position:absolute;inset:0;background:rgba(51,48,42,.62);backdrop-filter:blur(3px)}
+.lector__libro{
+  position:relative;background:var(--papel-claro);border-radius:26px;box-shadow:var(--sombra);
+  width:min(860px,100%);max-height:94svh;overflow:auto;padding:26px clamp(16px,4vw,40px) 30px;
+  animation:abrir .45s cubic-bezier(.2,.9,.3,1.25);
+}
+@keyframes abrir{from{opacity:0;transform:scale(.92) rotate(-1deg)}to{opacity:1;transform:none}}
+.lector__cerrar{
+  position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;
+  background:#f3e4c8;font-size:1.05rem;cursor:pointer;
+}
+.lector h3{margin:0 48px 2px 0;font-size:1.8rem}
+.lector__autores{margin:0 0 16px;color:#7a7263;font-weight:700}
+.lector__pagina{margin:0;text-align:center}
+.lector__pagina img{
+  max-width:100%;max-height:58svh;border-radius:16px;box-shadow:var(--sombra);
+  background:#fff;
+}
+.lector__pagina figcaption{margin-top:14px;font-size:1.15rem;line-height:1.6;white-space:pre-line}
+.lector__pagina.pasando img{animation:pasar .45s ease}
+@keyframes pasar{from{opacity:0;transform:translateX(46px) rotate(1.2deg)}to{opacity:1;transform:none}}
+.lector__pagina.pasando-atras img{animation:pasar-atras .45s ease}
+@keyframes pasar-atras{from{opacity:0;transform:translateX(-46px) rotate(-1.2deg)}to{opacity:1;transform:none}}
+#lector-sonido{width:100%;margin-top:16px}
+.lector__controles{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.lector__controles .boton:disabled{opacity:.35;cursor:default;transform:none}
+#lector-contador{font-weight:800;color:#7a7263}
+
+/* Animaciones que puede pedir el campo `animacion` de cada cuento */
+.anim-flotar{animation:flotar 3s ease-in-out infinite}
+.anim-saltar{animation:saltar 1s ease-in-out infinite}
+.anim-girar{animation:girar 6s linear infinite}
+.anim-aparecer{animation:aparecer .8s ease both}
+@keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes saltar{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* ---------- Móvil: título debajo del libro ---------- */
+@media (max-width:760px){
+  .intro{align-content:end}
+  .intro__video{object-fit:cover;object-position:center 28%}
+  .intro__titulo{
+    margin:0 auto 12svh;text-align:center;
+    background:rgba(251,246,234,.88);border-radius:26px;box-shadow:var(--sombra);
+  }
+  .intro__bajar{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
