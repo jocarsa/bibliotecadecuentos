@@ -334,31 +334,31 @@ flowchart TD
 ## Jerarquía de directorios
 ```
 
-└── bibliotecadecuentos
-    ├── README.md
-    ├── admin
-    │   ├── controladores
-    │   │   ├── insertar.php
-    │   │   ├── listar.php
-    │   │   └── login.php
-    │   ├── escritorio.html
-    │   ├── estilo
-    │   │   └── estilo.css
-    │   ├── index.html
-    │   └── javascript
-    │       └── codigo.js
-    ├── basededatos
-    │   └── cuentos.db [SQLite]
-    ├── front
-    │   ├── controladores
-    │   │   ├── damepagina.php
-    │   │   └── listarcuentos.php
-    │   ├── estilo
-    │   │   └── estilo.css
-    │   ├── index.html
-    │   └── javascript
-    │       └── codigo.js
-    └── modelo-de-datos-cuentos (1).svg
+📁 bibliotecadecuentos
+├── 📄 README.md
+├── 📁 admin
+│   ├── 📁 controladores
+│   │   ├── 📄 insertar.php
+│   │   ├── 📄 listar.php
+│   │   └── 📄 login.php
+│   ├── 📄 escritorio.html
+│   ├── 📁 estilo
+│   │   └── 📄 estilo.css
+│   ├── 📄 index.html
+│   └── 📁 javascript
+│       └── 📄 codigo.js
+├── 📁 basededatos
+│   └── 🗄️ cuentos.db [SQLite]
+├── 📁 front
+│   ├── 📁 controladores
+│   │   ├── 📄 damepagina.php
+│   │   └── 📄 listarcuentos.php
+│   ├── 📁 estilo
+│   │   └── 📄 estilo.css
+│   ├── 📄 index.html
+│   └── 📁 javascript
+│       └── 📄 codigo.js
+└── 🖼️ modelo-de-datos-cuentos (1).svg
 ```
     
 # Responsabilidades
