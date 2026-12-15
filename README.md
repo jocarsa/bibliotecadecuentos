@@ -332,6 +332,7 @@ flowchart TD
 
 
 ## Jerarquía de directorios
+```
 
 └── bibliotecadecuentos
     ├── README.md
@@ -358,7 +359,7 @@ flowchart TD
     │   └── javascript
     │       └── codigo.js
     └── modelo-de-datos-cuentos (1).svg
-    
+```
     
 # Responsabilidades
 
