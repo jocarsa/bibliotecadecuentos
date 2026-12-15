@@ -383,3 +383,10 @@ flowchart TD
 		- Nofal
   	- Adam
   	- Wilamys
+  	
+  	
+# Ejemplo de stack recomendado para el proyecto
+
+Se recomienda una metodología de Full Stack para separar por capas y responsabilidades
+
+
