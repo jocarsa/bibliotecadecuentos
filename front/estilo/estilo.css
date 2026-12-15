@@ -1,197 +1,313 @@
-/* CUENTITOS — vista del usuario (Wilamys: animación + conexión)
-   Paleta tomada del vídeo/logo: papel crema, amarillo sol, coral, verde, azul. */
-:root{
-  --papel:#f4ead8;
-  --papel-claro:#fbf6ea;
-  --tinta:#33302a;
-  --sol:#f5b921;
-  --coral:#ef6f5c;
-  --verde:#5da271;
-  --azul:#5b9bd5;
-  --turquesa:#4fb3a9;
-  --sombra:0 18px 40px rgba(90,70,40,.18);
-  --radio:22px;
+#bosque-cuentos {
+  --hoja:#f9f5ea;
+  --menta:#255740;
+  --pino:#1f382c;
+  --oliva:#596458;
+  --oro:#a05d27;
+  --novela:Georgia,"Times New Roman",serif;
+  --interfaz:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  width:100%;
+  margin:0;
+  position:relative;
+  isolation:isolate;
+  container:estante / inline-size;
+  background:var(--hoja);
+  color:var(--pino);
+  font:400 16px/1.45 var(--interfaz);
+  text-align:left;
+  color-scheme:light;
+  -webkit-tap-highlight-color:transparent;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--papel);color:var(--tinta);
-  font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,sans-serif;
-}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* ---------- Intro animada ---------- */
-.intro{
-  position:relative;min-height:100svh;overflow:hidden;
-  background:var(--papel);display:grid;place-items:center;
-}
-.intro__video{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:contain; /* el fondo del vídeo es papel: se funde con la página */
-  background:var(--papel);
-}
-.intro__titulo{
-  position:relative;z-index:2;text-align:left;
-  margin-left:auto;margin-right:6vw;max-width:480px;padding:24px;
-  opacity:0;transform:translateY(26px);pointer-events:none;
-  transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.3,1.2);
-}
-.intro__titulo.visible{opacity:1;transform:none;pointer-events:auto}
-.logo{
-  margin:0;font-size:clamp(3rem,8vw,5.6rem);letter-spacing:.02em;line-height:1;
-  font-weight:900;text-shadow:0 3px 0 rgba(255,255,255,.65);
-}
-.logo span{display:inline-block;animation:salto .7s cubic-bezier(.2,.9,.3,1.4) both}
-/* colores exactos de las letras del logo CUENTITOS que ya está en estilo/ */
-.logo span:nth-child(1){color:#f2603e;animation-delay:.05s}
-.logo span:nth-child(2){color:#f2603e;animation-delay:.13s}
-.logo span:nth-child(3){color:#f9b233;animation-delay:.21s}
-.logo span:nth-child(4){color:#2e9e77;animation-delay:.29s}
-.logo span:nth-child(5){color:#1ca9d6;animation-delay:.37s}
-.logo span:nth-child(6){color:#f2603e;animation-delay:.45s}
-.logo span:nth-child(7){color:#f9b233;animation-delay:.53s}
-.logo span:nth-child(8){color:#2e9e77;animation-delay:.61s}
-.logo span:nth-child(9){color:#2e9e77;animation-delay:.69s}
-@keyframes salto{from{transform:translateY(34px) rotate(-6deg) scale(.6);opacity:0}
-                 to{transform:none;opacity:1}}
-.intro__subtitulo{font-size:clamp(1.15rem,2.6vw,1.6rem);font-weight:700;margin:.4em 0 .2em}
-.intro__frase{font-size:1.05rem;line-height:1.55;color:#5c564a;margin:0 0 1.4em}
-
-.boton{
-  display:inline-block;border:0;cursor:pointer;text-decoration:none;
-  font:inherit;font-weight:700;color:var(--tinta);
-  background:#fff;border-radius:999px;padding:.8em 1.5em;
-  box-shadow:0 6px 0 rgba(90,70,40,.18);transition:transform .15s,box-shadow .15s;
-}
-.boton:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(90,70,40,.18)}
-.boton:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,70,40,.18)}
-.boton--principal{background:var(--sol)}
-.boton--empezar{
-  font-size:1.45rem;padding:.85em 1.9em;border:4px solid #fff;
-  box-shadow:0 10px 0 rgba(90,70,40,.22),0 22px 38px rgba(245,185,33,.45);
-  animation:latir 1.8s ease-in-out infinite;
-}
-@keyframes latir{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
-.intro__admin{
-  display:block;margin-top:18px;font-weight:700;font-size:.98rem;
-  color:#7a7263;text-decoration:none;
-}
-.intro__admin:hover{color:var(--tinta);text-decoration:underline}
-.boton--fantasma{background:rgba(255,255,255,.75);box-shadow:none;font-size:.9rem;padding:.55em 1.1em}
-.intro__saltar{position:absolute;z-index:3;right:18px;bottom:18px}
-.intro__repetir{position:absolute;z-index:3;left:18px;bottom:18px}
-.intro__bajar{
-  position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);
-  width:34px;height:54px;border:3px solid #b7a888;border-radius:999px;
-}
-.intro__bajar span{
-  display:block;width:8px;height:8px;margin:8px auto;border-radius:50%;
-  background:var(--coral);animation:bajar 1.6s ease-in-out infinite;
-}
-@keyframes bajar{0%,100%{transform:translateY(0);opacity:1}60%{transform:translateY(22px);opacity:.2}}
-
-/* ---------- Biblioteca ---------- */
-.biblioteca{max-width:1180px;margin:0 auto;padding:64px 20px 30px}
-.biblioteca__cabecera{text-align:center}
-.biblioteca__cabecera h2{font-size:clamp(2rem,5vw,3rem);margin:0}
-.estado{color:#7a7263}
-.estado.ok{color:var(--verde);font-weight:700}
-.estado.demo{color:#b07d10;font-weight:700}
-.herramientas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin:26px 0 34px}
-.buscador input{
-  font:inherit;padding:.75em 1.2em;border:3px solid #e3d5ba;border-radius:999px;
-  background:var(--papel-claro);min-width:min(340px,82vw);outline:none;
-}
-.buscador input:focus{border-color:var(--sol)}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.filtro{
-  font:inherit;font-weight:700;cursor:pointer;border:3px solid #e3d5ba;background:#fff;
-  border-radius:999px;padding:.45em 1.05em;
-}
-.filtro.activo{background:var(--verde);border-color:var(--verde);color:#fff}
-
-.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}
-.tarjeta{
-  background:var(--papel-claro);border-radius:var(--radio);overflow:hidden;cursor:pointer;
-  box-shadow:var(--sombra);border:0;padding:0;text-align:left;font:inherit;color:inherit;
-  transition:transform .25s cubic-bezier(.2,.9,.3,1.3);
-  animation:aparecer .6s ease both;
-}
-.tarjeta:hover,.tarjeta:focus-visible{transform:translateY(-8px) rotate(-.6deg)}
-@keyframes aparecer{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.tarjeta__portada{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;position:relative}
-.tarjeta__portada img{width:100%;height:100%;object-fit:cover;display:block}
-.tarjeta__sol{
-  width:92px;height:92px;border-radius:50%;background:var(--sol);position:relative;
-  box-shadow:0 0 0 14px rgba(245,185,33,.25);
-}
-.tarjeta__sol::before,.tarjeta__sol::after{
-  content:"";position:absolute;top:34px;width:9px;height:14px;border-radius:99px;background:var(--tinta);
-}
-.tarjeta__sol::before{left:26px}.tarjeta__sol::after{right:26px}
-.tarjeta__cuerpo{padding:16px 18px 20px}
-.tarjeta__genero{
-  display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  background:#fdeecb;color:#96690a;border-radius:999px;padding:.25em .8em;
-}
-.tarjeta h3{margin:.5em 0 .25em;font-size:1.3rem;line-height:1.2}
-.tarjeta__autores{margin:0;color:#7a7263;font-weight:700}
-.tarjeta__descripcion{margin:.6em 0 0;line-height:1.5;color:#5c564a}
-.tarjeta__meta{margin-top:12px;font-size:.9rem;color:#7a7263}
-.vacio{text-align:center;font-size:1.15rem;color:#7a7263;padding:40px 0}
-.pie{text-align:center;color:#7a7263;padding:34px 20px 46px}
-
-/* ---------- Lector de páginas ---------- */
-.lector{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
-.lector[hidden]{display:none}
-.lector__fondo{position:absolute;inset:0;background:rgba(51,48,42,.62);backdrop-filter:blur(3px)}
-.lector__libro{
-  position:relative;background:var(--papel-claro);border-radius:26px;box-shadow:var(--sombra);
-  width:min(860px,100%);max-height:94svh;overflow:auto;padding:26px clamp(16px,4vw,40px) 30px;
-  animation:abrir .45s cubic-bezier(.2,.9,.3,1.25);
-}
-@keyframes abrir{from{opacity:0;transform:scale(.92) rotate(-1deg)}to{opacity:1;transform:none}}
-.lector__cerrar{
-  position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;
-  background:#f3e4c8;font-size:1.05rem;cursor:pointer;
-}
-.lector h3{margin:0 48px 2px 0;font-size:1.8rem}
-.lector__autores{margin:0 0 16px;color:#7a7263;font-weight:700}
-.lector__pagina{margin:0;text-align:center}
-.lector__pagina img{
-  max-width:100%;max-height:58svh;border-radius:16px;box-shadow:var(--sombra);
-  background:#fff;
-}
-.lector__pagina figcaption{margin-top:14px;font-size:1.15rem;line-height:1.6;white-space:pre-line}
-.lector__pagina.pasando img{animation:pasar .45s ease}
-@keyframes pasar{from{opacity:0;transform:translateX(46px) rotate(1.2deg)}to{opacity:1;transform:none}}
-.lector__pagina.pasando-atras img{animation:pasar-atras .45s ease}
-@keyframes pasar-atras{from{opacity:0;transform:translateX(-46px) rotate(-1.2deg)}to{opacity:1;transform:none}}
-#lector-sonido{width:100%;margin-top:16px}
-.lector__controles{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
-.lector__controles .boton:disabled{opacity:.35;cursor:default;transform:none}
-#lector-contador{font-weight:800;color:#7a7263}
-
-/* Animaciones que puede pedir el campo `animacion` de cada cuento */
-.anim-flotar{animation:flotar 3s ease-in-out infinite}
-.anim-saltar{animation:saltar 1s ease-in-out infinite}
-.anim-girar{animation:girar 6s linear infinite}
-.anim-aparecer{animation:aparecer .8s ease both}
-@keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes saltar{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
-@keyframes girar{to{transform:rotate(360deg)}}
-
-/* ---------- Móvil: título debajo del libro ---------- */
-@media (max-width:760px){
-  .intro{align-content:end}
-  .intro__video{object-fit:cover;object-position:center 28%}
-  .intro__titulo{
-    margin:0 auto 12svh;text-align:center;
-    background:rgba(251,246,234,.88);border-radius:26px;box-shadow:var(--sombra);
+#bosque-cuentos {
+  & *,& *::before,& *::after {box-sizing:border-box}
+  & [hidden] {display:none!important}
+  & :is(h1,h2,p) {margin:0;padding:0;color:inherit}
+  & :is(button,input,select) {margin:0;color:inherit;font:inherit;line-height:1.2;letter-spacing:inherit;text-transform:none;min-width:0}
+  & button {display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;background:none;border:0;padding:0;box-shadow:none;touch-action:manipulation}
+  & button:disabled {cursor:default}
+  & :is(button,select,input):focus-visible {outline:3px solid #bd6a2a;outline-offset:4px}
+  & svg {display:inline-block;flex:none;vertical-align:middle}
+  & .bc-solo-voz {position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+  & .bc-biblioteca {width:min(1120px,92%);margin:0 auto;padding:28px 0 58px;isolation:isolate}
+  & .bc-banner {
+    display:flex;align-items:center;min-height:clamp(252px,26.8cqw,320px);
+    position:relative;overflow:hidden;isolation:isolate;
+    background:linear-gradient(115deg,#f6eed9,#f7edcf 60%,#eeda97);
+    border-radius:12px;
   }
-  .intro__bajar{display:none}
+  & .bc-banner::after {content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #59380220;pointer-events:none}
+  & .bc-bosque {
+    position:absolute;inset:0 0 0 35.5%;
+    background-position:right center;background-size:cover;background-repeat:no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#0004 9%,#000b 19%,#000 29%);
+    mask-image:linear-gradient(90deg,transparent 0%,#0004 9%,#000b 19%,#000 29%);
+    z-index:-1;
+  }
+  & .bc-bosque i {position:absolute;width:4px;height:4px;border-radius:50%;background:#fff5bd;box-shadow:0 0 3px 1px #fff3ac,0 0 9px 3px #ffd341;animation:bc-luz 5.4s ease-in-out infinite;opacity:0}
+  & .bc-bosque i:nth-child(1){left:28%;top:58%;animation-delay:-.8s}
+  & .bc-bosque i:nth-child(2){left:39%;top:30%;animation-delay:-1.6s}
+  & .bc-bosque i:nth-child(3){left:90%;top:26%;animation-delay:-3.7s}
+  & .bc-bosque i:nth-child(4){left:58%;top:65%;animation-delay:-2.7s}
+  & .bc-bosque i:nth-child(5){left:86%;top:59%;animation-delay:-.2s}
+  & .bc-bosque i:nth-child(6){left:21%;top:83%;animation-delay:-4.7s}
+  & .bc-bosque i:nth-child(7){left:51%;top:21%;animation-delay:-3.2s}
+  & .bc-bienvenida {padding:32px 0 32px 5.65%;position:relative}
+  & .bc-bienvenida h1 {font:700 clamp(42px,5.25cqw,66px)/1.07 var(--novela);letter-spacing:-.052em;white-space:nowrap}
+  & .bc-bienvenida h1 span {color:#af4a2d;letter-spacing:.012em;margin-left:.025em}
+  & .bc-bienvenida p {max-width:17.1em;margin:15px 0 22px;color:#465548;font-size:clamp(17px,1.62cqw,20px);line-height:1.5;text-wrap:pretty}
+  & :is(.bc-explorar,.bc-restaurar) {color:#fffdf6;background:var(--menta);font-size:15px;font-weight:600;min-height:45px;padding:12px 18px;border-radius:7px;box-shadow:0 2px 3px #3d331313;transition:background .2s,transform .2s}
+  & :is(.bc-explorar,.bc-restaurar):hover {background:#173f2f;transform:translateY(-2px)}
+  & .bc-catalogo {margin-top:34px;scroll-margin-top:22px}
+  & .bc-barra {display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #d6ceba;padding:0 0 16px}
+  & .bc-barra h2 {display:flex;align-items:center;gap:12px;font:700 clamp(29px,3.15cqw,38px)/1.2 var(--novela);letter-spacing:-.045em;text-wrap:balance}
+  & .bc-chispas {width:.93em;height:.88em;overflow:visible}
+  & .bc-filtros {display:flex;gap:14px;align-items:end}
+  & .bc-filtros label {display:block;min-width:0;font:600 14px/1.3 var(--interfaz);color:#445547}
+  & .bc-buscar {width:clamp(178px,19.5cqw,226px)}
+  & .bc-genero {width:clamp(174px,15.7cqw,184px)}
+  & .bc-control {display:block;width:100%;margin-top:7px;position:relative}
+  & .bc-control svg {position:absolute;pointer-events:none;top:50%;transform:translateY(-50%);color:#637064}
+  & .bc-buscar svg {left:14px}
+  & .bc-genero svg {right:13px;color:var(--pino)}
+  & .bc-control :is(input,select) {display:block;width:100%;height:44px;background:white;border-radius:6px;border:1px solid #bab8a8;box-shadow:0 1px 2px #31260706;appearance:none;font:500 15px/1.2 var(--interfaz);color:#27392f;transition:border-color .15s,box-shadow .15s}
+  & .bc-control input {padding:0 11px 0 41px}
+  & .bc-control select {cursor:pointer;padding:0 33px 0 13px}
+  & .bc-control :is(input,select):hover {border-color:#899383}
+  & .bc-control :is(input,select):focus {border-color:#397554;box-shadow:0 0 0 3px #39755425;outline-offset:1px}
+  & .bc-info {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 22px;color:var(--oliva);font-size:15px}
+  & .bc-ayuda {display:flex;align-items:center;gap:7px;font-size:14px}
+  & .bc-ayuda svg {color:#486753}
+  & .bc-tactil {display:none}
+  & .bc-vacio {text-align:center;padding:66px 0 100px}
+  & .bc-vacio p {margin-bottom:20px;font:600 22px/1.3 var(--novela)}
+  & #bc-libros {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:36px 2.85%;align-items:start}
+  & .bc-ficha {position:relative;display:flex;flex-flow:column nowrap;justify-content:flex-start;align-items:stretch;gap:0;min-width:0;width:100%;text-align:center;padding:0;border-radius:6px}
+  & .bc-hueco {display:block;width:100%;aspect-ratio:3/4;position:relative;pointer-events:none;isolation:isolate}
+  & .bc-ficha .bc-nombre {display:block;margin:16px -6px 0;font:650 16px/1.26 var(--interfaz);letter-spacing:-.025em;text-wrap:balance}
+  & .bc-ficha .bc-autor {display:block;font:400 14px/1.35 var(--interfaz);margin:4px -5px 0;color:var(--oliva)}
+  & .bc-ficha:focus-visible {z-index:4}
+  & .bc-ficha:focus-visible .bc-nombre,& .bc-ficha:hover .bc-nombre {color:#186143}
+  & .bc-seleccionado .bc-tomo {visibility:hidden}
+  & .bc-abierto .bc-tomo::after {content:"";position:absolute;inset:0 0 0 -100%;pointer-events:auto;cursor:pointer;z-index:11}
+
+  /* Las caras giran alrededor del mismo lomo. Sus respaldos se leen al revés del eje. */
+  & .bc-tomo {
+    display:block;position:absolute;inset:0;width:100%;height:100%;
+    container:tomo / inline-size;transform-origin:0 50%;
+    font-family:var(--novela);line-height:1.3;text-align:center;user-select:none;pointer-events:none;
+  }
+  & .bc-tabla,& .bc-hoja,& .bc-cara,& .bc-estampa,& .bc-guarda {position:absolute;display:block;inset:0}
+  & .bc-tabla {
+    background:var(--tinta);border-radius:1.9cqw 2.7cqw 2.7cqw 1.9cqw;
+    box-shadow:0 1px 1px #130e0742,1px 3px 4px #412a1530,3px 6px 9px #48321d26,5px 12px 18px -5px #46260832;
+  }
+  & .bc-tabla::after {position:absolute;content:"";inset:1.4% .6% .7% 2%;border-radius:0 1.3cqw 1.3cqw 0;background:repeating-linear-gradient(90deg,#a3875e 0,#fff6e2 1px,#e3cfb1 1.5px) right top/2.5% 98.4% no-repeat,repeating-linear-gradient(0deg,#ae936e 0,#e0cfb2 .4px,#ffeece 1.2px,#e6d2b1 1.7px)}
+  & .bc-hoja {
+    inset:1.1% 1.8% 1.55% 0;
+    transform-origin:0 50%;transform-style:preserve-3d;
+    border-radius:0 1.45cqw 1.45cqw 0;
+  }
+  & .bc-carton {inset:0 0 0 0;z-index:10}
+  & .bc-primera {inset:.65% 1.3% 1.05% 0;z-index:9}
+  & .bc-segunda {z-index:8}
+  & .bc-pasar {z-index:7}
+  & .bc-derecha {z-index:1}
+  & .bc-cara {
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;
+    overflow:hidden;border-radius:0 1.4cqw 1.4cqw 0;
+    background:#fff8e6;color:#293d2d;box-shadow:0 1px 2px #39220c40,inset -1px 0 0 #af997555;
+  }
+  & .bc-cara.bc-vuelta {transform:rotateY(180deg);border-radius:1.4cqw 0 0 1.4cqw}
+  & .bc-cara::after {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,#4923064f 0%,#87572e2b 2.2%,#ba8c4d15 5%,transparent 12%,#fff5cd1a 72%,#90682c0a 98%,#42240e21);
+    pointer-events:none;box-shadow:inset 0 0 1px #70421b47;
+  }
+  & .bc-cara.bc-vuelta::after {transform:scaleX(-1)}
+  & .bc-carton .bc-cara {border-radius:2.1cqw 2.8cqw 2.8cqw 2.1cqw;background:var(--tinta);box-shadow:inset 0 0 0 1px #25120832,0 1px 1.5px #2310064d}
+  & .bc-carton .bc-vuelta {border-radius:2.8cqw 1.2cqw 1.2cqw 2.8cqw;box-shadow:0 2px 4px #34190435,-2px 7px 12px #2617072b}
+  & .bc-carton .bc-vuelta .bc-guarda {inset:.9% 0 1.1% 1.45%;border-radius:1.3cqw 0 0 1.3cqw}
+  & .bc-estampa {
+    background-size:302.9% var(--alto);
+    background-position:var(--x) var(--y);background-repeat:no-repeat;
+  }
+  & .bc-portada {
+    background-color:var(--tinta);
+    right:1.85%;transform:translateY(-1.75%);
+    box-shadow:0 .6cqw .65cqw #32180b70!important;
+  }
+  & .bc-portada::after {
+    border-radius:inherit;
+    background:linear-gradient(90deg,#12070586,#1d120b2b 1.4%,#fffbe93b 2.9%,#fff5d718 4.7%,#26180950 6.2%,#100b082e 7.1%,#fff7dd2b 8.3%,transparent 10%,transparent 97%,#fffbdd10 98.6%,#21120034 100%),
+      linear-gradient(152deg,#fff3cb0c,transparent 23%,transparent 88%,#220a0015);
+    box-shadow:inset 0 1px 1px #ffffed6b,inset 0 -1px 1px #18090064,inset 0 0 0 .45px #1309003d;
+  }
+  & .bc-guarda {
+    background-color:color-mix(in srgb,var(--tinta) 13%,#fff4d9);
+    background-image:radial-gradient(circle,#8c652c52 .33cqw,transparent .52cqw),radial-gradient(ellipse,#ad863142 .75cqw,transparent .87cqw);
+    background-position:0 0,3.5cqw 3.5cqw;background-size:7cqw 7cqw;
+    box-shadow:inset 0 0 0 2.3cqw #fff6dd,inset 0 0 0 2.55cqw #c3a36a;
+  }
+  & .bc-lamina .bc-estampa {inset:2% 2.7% 2% 2.4%;border-radius:.5cqw;box-shadow:0 0 0 .27cqw #ac8d50}
+  & .bc-lamina::after {background:linear-gradient(90deg,#33160170,#592d0722 4%,transparent 12%,transparent 98%,#5930030f)}
+  & .bc-texto,& .bc-despedida {
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    padding:6% 9% 8% 11%;
+    background:radial-gradient(ellipse at 60% 41%,#fffdf4,#fff8e9 68%,#f6ead1);
+    color:#2b3328;
+  }
+  & .bc-texto.bc-final {padding-left:9%;padding-right:11%}
+  & .bc-rubro {font:650 3.24cqw/1.2 var(--interfaz);letter-spacing:.135em;text-transform:uppercase;color:#965328}
+  & .bc-titulo-libro {display:block;font:700 9.5cqw/1.02 var(--novela);letter-spacing:-.045em;color:var(--tinta);text-wrap:balance;margin:3.2cqw 0 2cqw}
+  & .bc-firma {font:italic 4.4cqw/1.3 var(--novela);color:#67503a}
+  & .bc-adorno {width:37cqw;height:5cqw;display:block;margin:4.7cqw auto;flex-shrink:0;color:#ba8033}
+  & .bc-parrafo {display:block;font:400 5.17cqw/1.47 var(--novela);text-align:left;text-wrap:pretty;hyphens:auto}
+  & .bc-inicio .bc-parrafo::first-letter {float:left;font-size:2.25em;line-height:.91;padding:.04em .085em 0 0;color:var(--tinta);font-weight:bold}
+  & .bc-folio {position:absolute;bottom:3.8%;left:0;right:0;text-align:center;font:italic 3.8cqw/1 var(--novela);color:#947c53}
+  & .bc-final .bc-parrafo {font-size:5.7cqw;line-height:1.53}
+  & .bc-final .bc-adorno {margin:8cqw auto}
+  & .bc-final .bc-adorno:first-child {transform:rotate(180deg)}
+  & .bc-retrato {display:block;position:relative;width:65cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1cqw #fdf2d9,0 0 0 1.4cqw #ad762a,0 0 0 2.4cqw #fff6db,0 0 0 2.63cqw #ad762a}
+  & .bc-retrato .bc-estampa {inset:-48% -14% -23%}
+  & .bc-fin {display:block;color:var(--tinta);margin-top:8.5cqw;font:italic 700 13cqw/1.12 var(--novela);letter-spacing:-.04em}
+  & .bc-despedida .bc-adorno {margin:2cqw 0 0}
+  & .bc-lectura {position:absolute;inset:0;z-index:50;overflow:hidden;color:#fffaf0;touch-action:pinch-zoom}
+  &[data-vista="archivo"] .bc-lectura {position:fixed}
+  &[data-vista="conversacion"] .bc-lectura {touch-action:pan-y pinch-zoom}
+  & .bc-fondo {position:absolute;inset:0;background:#101b16aa;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  & .bc-atril {position:absolute;pointer-events:none}
+  & .bc-mesa {position:absolute;inset:0;pointer-events:auto;cursor:pointer;touch-action:pan-y pinch-zoom}
+  & .bc-mesa .bc-tomo {left:50%;width:50%;height:100%;transform-origin:0 0}
+  & .bc-mesa .bc-tabla {box-shadow:0 5px 5px #170f084f,2px 15px 18px -5px #170f0866,8px 26px 56px -10px #0f0903a1}
+  & .bc-mesa .bc-carton .bc-vuelta {box-shadow:0 5px 5px #170f084f,-2px 15px 18px -5px #170f0866,0 26px 56px -10px #0f0903a1}
+  & .bc-utiles,& .bc-nav {position:absolute;left:0;width:100%;display:flex;align-items:center;pointer-events:auto;gap:14px}
+  & .bc-utiles {justify-content:space-between;bottom:100%;margin-bottom:14px;font-weight:550;font-size:15px;letter-spacing:.01em;text-shadow:0 1px 5px #0006}
+  & .bc-nav {top:100%;justify-content:center;margin-top:22px}
+  & .bc-numero {min-width:50px;text-align:center;font:600 16px/1.3 var(--interfaz);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 1px 4px #0007}
+  & .bc-lectura button {color:#254332;background:#fff9e9;min-width:44px;min-height:44px;border-radius:50%;box-shadow:0 3px 10px #0e0a072b;transition:background .2s,color .2s}
+  & .bc-lectura button:hover:not(:disabled) {background:#f6dfa2}
+  & .bc-lectura button:focus-visible {outline-color:#fff1b1}
+  & .bc-lectura button:disabled {opacity:.48;box-shadow:none}
+  & .bc-lectura .bc-despues {padding:0 17px;border-radius:24px;font-weight:600;font-size:15px}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+@keyframes bc-luz {
+  0%,100% {opacity:0;transform:translate(0,9px) scale(.5)}
+  32% {opacity:.95}
+  68% {opacity:.38;transform:translate(8px,-13px)}
+  92% {opacity:0;transform:translate(-3px,-23px) scale(.5)}
 }
+@media (hover:none),(pointer:coarse) {
+  #bosque-cuentos .bc-raton {display:none}
+  #bosque-cuentos .bc-tactil {display:inline}
+  #bosque-cuentos .bc-control input {font-size:16px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #bosque-cuentos * {animation:none!important;transition:none!important}
+}
+@container estante (min-width:1000px) and (max-width:1120px) {
+  #bosque-cuentos .bc-ficha .bc-nombre {font-size:14px}
+  #bosque-cuentos .bc-ficha .bc-autor {font-size:13px}
+}
+@container estante (max-width:999px) {
+  #bosque-cuentos #bc-libros {grid-template-columns:repeat(5,minmax(0,1fr));gap:32px 3.4%}
+  #bosque-cuentos .bc-bienvenida {padding-left:4.4%}
+}
+@container estante (max-width:890px) {
+  #bosque-cuentos #bc-libros {grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 4%}
+  #bosque-cuentos .bc-barra h2 {font-size:29px;gap:5px}
+  #bosque-cuentos .bc-filtros {gap:10px}
+  #bosque-cuentos .bc-buscar {width:168px}
+  #bosque-cuentos .bc-bosque {left:37%}
+  #bosque-cuentos .bc-bienvenida p {width:15.4em}
+}
+@container estante (max-width:800px) {
+  #bosque-cuentos .bc-biblioteca {padding:18px 0 36px}
+  #bosque-cuentos .bc-barra {flex-wrap:wrap;gap:16px}
+  #bosque-cuentos .bc-filtros {width:100%;gap:14px}
+  #bosque-cuentos .bc-buscar {flex:1}
+  #bosque-cuentos .bc-genero {width:40%}
+  #bosque-cuentos .bc-barra h2 {font-size:31px;gap:8px}
+  #bosque-cuentos .bc-catalogo {margin-top:25px}
+  #bosque-cuentos .bc-banner {min-height:213px}
+  #bosque-cuentos .bc-bienvenida {padding:23px 0 23px 4%}
+  #bosque-cuentos .bc-bienvenida h1 {font-size:5.7cqw}
+  #bosque-cuentos .bc-bienvenida p {font-size:16px;width:13.6em;margin:12px 0 18px}
+  #bosque-cuentos .bc-bosque {left:38%;mask-image:linear-gradient(90deg,transparent,#000 26%)}
+  #bosque-cuentos .bc-ficha .bc-nombre {font-size:15px}
+  #bosque-cuentos .bc-ficha .bc-autor {font-size:13px}
+}
+@container estante (max-width:660px) {
+  #bosque-cuentos #bc-libros {grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 5.3%}
+  #bosque-cuentos .bc-banner {min-height:200px}
+  #bosque-cuentos .bc-bosque {left:41%}
+  #bosque-cuentos .bc-bienvenida p {font-size:15px;width:13em}
+  #bosque-cuentos .bc-explorar {font-size:14px;padding:10px 12px}
+  #bosque-cuentos .bc-filtros {gap:10px}
+  #bosque-cuentos .bc-info {margin:12px 0 19px;font-size:14px}
+  #bosque-cuentos .bc-ayuda {font-size:13px}
+}
+@container estante (max-width:540px) {
+  #bosque-cuentos .bc-biblioteca {width:90%}
+  #bosque-cuentos .bc-banner {min-height:0;display:block;text-align:center;background:#f7ecd0}
+  #bosque-cuentos .bc-bienvenida {padding:21px 10px 0}
+  #bosque-cuentos .bc-bienvenida h1 {font-size:clamp(33px,10.45cqw,46px)}
+  #bosque-cuentos .bc-bienvenida p {width:auto;max-width:19em;margin:8px auto 13px;line-height:1.36;font-size:16px;text-wrap:balance}
+  #bosque-cuentos .bc-explorar {min-height:42px;padding:11px 15px}
+  #bosque-cuentos .bc-bosque {position:relative;left:0;inset:auto;aspect-ratio:2.22;display:block;margin:-6px 0 0;background-size:cover;background-position:right 48%;mask-image:linear-gradient(transparent,#000 22%)}
+  #bosque-cuentos .bc-bienvenida {order:1}
+  #bosque-cuentos .bc-banner {display:flex;flex-flow:column nowrap;align-items:stretch}
+  #bosque-cuentos .bc-bosque {order:2}
+  #bosque-cuentos .bc-barra {gap:15px;padding-bottom:13px}
+  #bosque-cuentos .bc-barra h2 {font-size:clamp(24px,7.3cqw,31px);gap:7px}
+  #bosque-cuentos .bc-genero {width:47%;min-width:161px}
+  #bosque-cuentos .bc-control select {font-size:14px;padding:0 26px 0 9px}
+  #bosque-cuentos .bc-genero svg {right:9px}
+  #bosque-cuentos .bc-buscar svg {left:10px}
+  #bosque-cuentos .bc-control input {padding-left:32px}
+  #bosque-cuentos .bc-filtros label {font-size:13px}
+  #bosque-cuentos .bc-control {margin-top:5px}
+  #bosque-cuentos #bc-libros {grid-template-columns:repeat(2,minmax(0,1fr));gap:29px 7.8%}
+  #bosque-cuentos .bc-lectura .bc-nav {gap:8px}
+  #bosque-cuentos .bc-raton {display:none}
+  #bosque-cuentos .bc-tactil {display:inline}
+  #bosque-cuentos .bc-info {font-size:13px}
+  #bosque-cuentos .bc-ayuda {gap:5px;font-size:12px}
+  #bosque-cuentos .bc-ayuda svg {width:16px}
+}
+@container estante (max-width:370px) {
+  #bosque-cuentos .bc-genero {min-width:148px}
+  #bosque-cuentos .bc-control select {font-size:13px;padding:0 21px 0 7px}
+  #bosque-cuentos .bc-genero svg {right:5px}
+}
+@container tomo (max-width:269px) {
+  #bosque-cuentos .bc-mesa .bc-titulo-libro {font-size:10cqw}
+  #bosque-cuentos .bc-mesa .bc-rubro {font-size:max(9px,4.7cqw)}
+  #bosque-cuentos .bc-mesa .bc-firma {font-size:max(11px,5.8cqw)}
+  #bosque-cuentos .bc-mesa .bc-parrafo {font-size:max(13px,6.4cqw);line-height:1.36}
+  #bosque-cuentos .bc-mesa .bc-final .bc-parrafo {font-size:max(14px,7.2cqw)}
+  #bosque-cuentos .bc-mesa .bc-folio {font-size:10px}
+  #bosque-cuentos .bc-mesa .bc-lamina .bc-estampa {inset:1.8% 2.7% 1.8% 2.4%;background-size:var(--zoom-arte,302.9%) var(--alto);background-position:var(--foco,var(--x)) var(--y)}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #bosque-cuentos .bc-utiles {left:auto;right:-58px;width:auto;top:0;bottom:auto}
+  #bosque-cuentos .bc-utiles span {display:none}
+  #bosque-cuentos .bc-nav {left:auto;right:-58px;width:auto;top:auto;bottom:0;flex-direction:column;gap:8px;margin:0}
+  #bosque-cuentos .bc-nav .bc-despues {padding:0;border-radius:50%}
+  #bosque-cuentos .bc-despues span {display:none}
+  #bosque-cuentos .bc-mesa .bc-parrafo {font-size:5.5cqw}
+  #bosque-cuentos .bc-mesa .bc-final .bc-parrafo {font-size:6.1cqw}
+}
+#bosque-cuentos .bc-bosque{background-image:url("../imagenes/zorro.webp");}
+#bosque-cuentos .bc-serie1 :is(.bc-portada,.bc-retrato) .bc-estampa{background-image:url("../imagenes/portadas-1.webp");}
+#bosque-cuentos .bc-serie2 :is(.bc-portada,.bc-retrato) .bc-estampa{background-image:url("../imagenes/portadas-2.webp");}
+#bosque-cuentos .bc-serie3 :is(.bc-portada,.bc-retrato) .bc-estampa{background-image:url("../imagenes/portadas-3.webp");}
+#bosque-cuentos .bc-serie1 .bc-lamina .bc-estampa{background-image:url("../imagenes/interiores-1.webp");}
+#bosque-cuentos .bc-serie2 .bc-lamina .bc-estampa{background-image:url("../imagenes/interiores-2.webp");}
+#bosque-cuentos .bc-serie3 .bc-lamina .bc-estampa{background-image:url("../imagenes/interiores-3.webp");}
+
+#bosque-cuentos .bc-nuevo .bc-estampa {background:linear-gradient(150deg,var(--tinta),#152c2c);color:#fff3cb;display:flex;align-items:center;justify-content:center;text-align:center;padding:12%;font:700 11cqw/1.1 Georgia,serif;overflow-wrap:anywhere;box-shadow:inset 0 0 0 3cqw var(--tinta),inset 0 0 0 3.5cqw #cbab69}
+#bosque-cuentos .bc-nuevo .bc-retrato .bc-estampa {inset:0;font-size:7cqw}
+#bosque-cuentos .bc-imagen {display:block;width:100%;height:100%;object-fit:contain;background:#fff9e9}
+#bosque-cuentos .bc-portada .bc-imagen {object-fit:cover}
+#bosque-cuentos .bc-ficha,.bc-titulo-libro {overflow-wrap:anywhere}
+#bosque-cuentos .bc-pagina-carga {display:grid;place-items:center;height:100%;padding:10%;font-size:5cqw}
