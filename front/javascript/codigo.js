@@ -59,14 +59,14 @@
           texto:"Al amanecer, el viento la subió de nuevo al cielo. Desde entonces, Brisa brilla un poquito más fuerte sobre la casa de Nora." }
       ] },
     { id:"gato", titulo:"El gato aventurero", autor:"Pablo Sánchez", genero:"Aventura", tinta:"#8f3227",
-      capa:"recursos/libro-cuento.webp", capaAlt:"Portada genérica: libro cerrado naranja con una estrella y un corazón", generica:true,
-      selos:[["Aventura","genero"],["Sin portada","sem"],["Con audio","audio"]], audio:"assets/audios/gato.mp3",
+      capa:"assets/capas/gato.jpg", capaAlt:"Portada de El gato aventurero: Milo, un gato naranja con pañuelo rojo, sentado sobre un muro de piedra al atardecer",
+      selos:[["Aventura","genero"],["Con audio","audio"]], audio:"assets/audios/gato.mp3",
       paginas:[
-        { img:"recursos/libro-cuento.webp", alt:"El libro de Milo, el gato aventurero", contida:true,
+        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
           texto:"Milo era un gato aventurero con un mapa dibujado en una servilleta. Buscaba el tesoro escondido del barrio." },
-        { img:"recursos/libro-cuento.webp", alt:"El libro de Milo siguiendo las huellas de patitas", contida:true,
+        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
           texto:"Cruzó el mercado, saludó a las palomas y siguió las huellas de patitas hasta el parque." },
-        { img:"recursos/libro-cuento.webp", alt:"El libro de Milo compartiendo el tesoro con sus amigos", contida:true,
+        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
           texto:"El tesoro era una caja de sardinas y una manta suave al sol. Milo compartió el festín con sus amigos. ¡Qué gran aventura!" }
       ] }
   ];
@@ -92,7 +92,7 @@
   });
 
   /* ---------- Intro animada ---------- */
-  var video = $("video-intro"), bloqueTitulo = $("bloque-titulo"),
+  var video = $("video-intro"), introFinal = $("intro-final"), bloqueTitulo = $("bloque-titulo"),
       btnSaltar = $("btn-saltar"), btnRepetir = $("btn-repetir"),
       indicadorBajar = $("indicador-bajar"),
       sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -101,6 +101,9 @@
   function mostrarTitulo(){
     if (tituloMostrado) return;
     tituloMostrado = true;
+    /* El fotograma final queda visible al lado del título tanto si el
+       vídeo terminó solo como si se saltó la intro. */
+    introFinal.hidden = false;
     bloqueTitulo.classList.add("visible");
     bloqueTitulo.setAttribute("aria-hidden", "false");
     btnSaltar.hidden = true;
@@ -122,14 +125,16 @@
   }, true);
 
   btnSaltar.addEventListener("click", function(){
+    /* Nada de saltar (seek) al último instante en pausa: ese salto es lo
+       que dejaba el vídeo en blanco y el libro del lado desaparecía.
+       Se pausa donde esté y mostrarTitulo() pone encima el fotograma
+       final, igual que cuando el vídeo termina solo. */
     video.pause();
-    try {
-      if (isFinite(video.duration)) video.currentTime = Math.max(0, video.duration - 0.05);
-    } catch (e) { /* sin metadatos todavía: basta con mostrar el título */ }
     mostrarTitulo();
   });
   btnRepetir.addEventListener("click", function(){
     tituloMostrado = false;
+    introFinal.hidden = true;
     bloqueTitulo.classList.remove("visible");
     bloqueTitulo.setAttribute("aria-hidden", "true");
     btnRepetir.hidden = true;

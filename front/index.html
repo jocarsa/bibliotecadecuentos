@@ -18,6 +18,7 @@
       <source src="assets/intro-cuentitos.mp4" type='video/mp4; codecs="avc1.64001f"'>
       <source src="assets/intro-cuentitos.webm" type='video/webm; codecs="vp9"'>
     </video>
+    <img id="intro-final" class="intro__video intro__final" src="assets/intro-final.jpg" alt="" aria-hidden="true" draggable="false" hidden>
 
     <div class="intro__titulo" id="bloque-titulo" aria-hidden="true">
       <h1 class="logo-letras" aria-label="CUENTITOS"><span aria-hidden="true">C</span><span aria-hidden="true">U</span><span aria-hidden="true">E</span><span aria-hidden="true">N</span><span aria-hidden="true">T</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">O</span><span aria-hidden="true">S</span></h1>
@@ -69,7 +70,10 @@
           </label>
           <input id="campo-busca" type="search" autocomplete="off" spellcheck="false"
                  placeholder="Escribe un título…" aria-controls="grade-contos">
-          <label for="campo-genero"><span>Género</span></label>
+          <label for="campo-genero">
+            <img class="recurso libro-genero" src="recursos/libro-cuento.webp" alt="" aria-hidden="true">
+            <span>Género</span>
+          </label>
           <select id="campo-genero" aria-controls="grade-contos">
             <option value="">Todos los géneros</option>
           </select>

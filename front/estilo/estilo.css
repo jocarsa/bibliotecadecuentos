@@ -1,4 +1,4 @@
-:root{
+  :root{
     color-scheme: light;
     --papel:#f9f5ea; --papel-fundo:#f1e7d0; --cartao:#fffdf6;
     --tinta:#26221a; --tinta-suave:#4d4636;
@@ -31,6 +31,12 @@
   /* ================= INTRO ================= */
   .intro{position:relative;height:100svh;min-height:560px;overflow:hidden;display:grid;align-items:center;justify-items:end;padding:32px clamp(24px,6vw,96px);background:#f6ecd4}
   .intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+  /* Fotograma final exacto del vídeo, sobre él: al terminar (o al saltar)
+     es esta imagen la que queda al lado del título, sin depender de que
+     el navegador pinte el último fotograma tras un salto (seek) en pausa,
+     que en algunas webviews deja el vídeo en blanco. */
+  .intro__final{animation:final-entra .45s ease both}
+  @keyframes final-entra{from{opacity:0}to{opacity:1}}
   .intro__titulo{
     position:relative;z-index:2;text-align:right;justify-self:end;
     margin:0;width:min(640px,100%);max-width:640px;padding:0;
@@ -171,6 +177,10 @@
   .busca{display:flex;align-items:center;gap:16px;width:100%}
   .busca label{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;white-space:nowrap}
   .busca label img{width:46px;height:auto;flex:none}
+  /* Libro de fieltro junto a «Género»: misma altura que la lupa de
+     «Buscar por título» (46px de ancho × 279/200 ≈ 64px de alto),
+     para que los dos iconos se vean del mismo tamaño. */
+  .busca label img.libro-genero{width:auto;height:64px}
   .busca select{
     min-height:64px;font:inherit;font-size:21px;font-weight:700;color:var(--tinta);
     background:#fff;border:3px solid #b9ac8a;border-radius:16px;padding:10px 14px;width:270px;flex:none;
