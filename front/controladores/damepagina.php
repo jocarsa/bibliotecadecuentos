@@ -1,12 +1,12 @@
 <?php
-
+//Guardo como variable en php los parametros recibidos 
 $idCuento = (int) $_GET['id_cuento'];
 $pagina = (int) $_GET['pagina'];
 
 // Nos conectamos a la base de datos
 $basededatos = new SQLite3('cuentos.db');
 
-// Le pedimos algo a la base de datos interpolando los enteros
+// Aplico a la base de datos sentencia para obtener la imagen de la página correspondiente
 $resultado = $basededatos->query(
     "SELECT imagen FROM paginas WHERE cuento_id = {$idCuento} AND numero_pagina = {$pagina}"
 );
