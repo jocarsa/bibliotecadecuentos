@@ -266,3 +266,49 @@ N2 --> N3
 	%% @position N5 306 541
 	%% @position N6 309 346
 ```
+
+
+# Modelo de datos común para todos
+
+```mermaid
+flowchart TD
+
+    N2@{ shape: rect, label: "paginas" }
+    style N2 color:#334155,fill:#ffffff,stroke:#64748b
+    %% @entity N2 {"kind":"class","members":[{"name":"id","id":"m1643971891"},{"name":"cuento_id","id":"m1075368470"},{"name":"numero_pagina","id":"m1780630231"},{"name":"imagen","id":"m671618256"}]}
+
+    N3@{ shape: rect, label: "usuarios" }
+    style N3 color:#334155,fill:#ffffff,stroke:#64748b
+    %% @entity N3 {"kind":"class","members":[{"name":"id","id":"m1028869617"},{"name":"usuario","id":"m1091964792"},{"name":"contrasena","id":"m3061005949"},{"name":"personas","id":"m142247331"}]}
+
+    N1@{ shape: rect, label: "cuentos" }
+    style N1 color:#334155,fill:#ffffff,stroke:#64748b
+    %% @entity N1 {"kind":"class","members":[{"name":"id","id":"m3816928363"},{"name":"usuario_id","id":"m3936101742"},{"name":"titulo","id":"m2300268699"},{"name":"autores","id":"m2791488858"},{"name":"numerodepaginas","id":"m3334725002"},{"name":"descripcion","id":"m2065767207"},{"name":"genero","id":"m3665165628"},{"name":"sonido","id":"m3158649333"},{"name":"animacion","id":"m937585187"},{"name":"imagenportada","id":"m1730491918"}]}
+
+    N3 -->|"1:N · id → usuario_id"| N1
+    %% @anchor N3 N1 right left
+
+    N1 -->|"1:N · id → cuento_id"| N2
+    %% @anchor N1 N2 right left
+
+    %% @position N2 752 302
+    %% @position N3 227 301
+    %% @position N1 478 314flowchart TD
+
+
+    N2@{ shape: rect, label: "paginas" }
+	style N2 color:#334155,fill:#ffffff,stroke:#64748b
+	%% @entity N2 {"kind":"class","members":[{"name":"id","id":"m1643971891"},{"name":"cuento_id","id":"m1075368470"},{"name":"numero_pagina","id":"m1780630231"},{"name":"imagen","id":"m671618256"}]}
+
+    N3@{ shape: rect, label: "usuarios" }
+	style N3 color:#334155,fill:#ffffff,stroke:#64748b
+	%% @entity N3 {"kind":"class","members":[{"name":"id","id":"m1028869617"},{"name":"usuario","id":"m1091964792"},{"name":"contrasena","id":"m3061005949"},{"name":"personas","id":"m142247331"}]}
+
+    N1@{ shape: rect, label: "cuentos" }
+	style N1 color:#334155,fill:#ffffff,stroke:#64748b
+	%% @entity N1 {"kind":"class","members":[{"name":"id","id":"m3816928363"},{"name":"usuario_id","id":"m3936101742"},{"name":"titulo","id":"m2300268699"},{"name":"autores","id":"m2791488858"},{"name":"numerodepaginas","id":"m3334725002"},{"name":"descripcion","id":"m2065767207"},{"name":"genero","id":"m3665165628"},{"name":"sonido","id":"m3158649333"},{"name":"animacion","id":"m937585187"},{"name":"imagenportada","id":"m1730491918"}]}
+
+	%% @position N2 752 302
+	%% @position N3 227 301
+	%% @position N1 478 314
+```
