@@ -1,0 +1,67 @@
+-- CUENTITOS: carga de los 15 cuentos cuyas imagenes estan en imagenes/
+-- Ejecutar sobre biblioteca_infantil.db. Es idempotente: borra antes
+-- los cuentos con estos titulos, no toca usuarios ni otros cuentos.
+-- usuario_id=1: quedan a nombre de la primera cuenta que se registre
+-- (la del profesor), que asi puede borrarlos desde el panel.
+BEGIN TRANSACTION;
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El bosque mágico');
+DELETE FROM Cuentos WHERE titulo='El bosque mágico';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El bosque mágico', 'Ana López', 1, 'Leo oyó que alguien pasaba una página dentro del roble. Llamó con los nudillos y, entre dos raíces, se abrió una puerta diminuta.', 'Fantasía', '', 'flotar', 'el_bosque_magico_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_bosque_magico_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='La princesa valiente');
+DELETE FROM Cuentos WHERE titulo='La princesa valiente';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'La princesa valiente', 'Laura García', 1, 'A Inés le temblaban las rodillas cada vez que cruzaba el puente. Aquella tarde, al otro lado, un cervatillo llamaba a su madre.', 'Aventura', '', 'saltar', 'la_princesa_valiente_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'la_princesa_valiente_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El dragón de colores');
+DELETE FROM Cuentos WHERE titulo='El dragón de colores';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El dragón de colores', 'Marta Ruiz', 1, 'Cuando los demás dragones estornudaban, salían llamas. Cuando estornudaba Lino, salían colores. Por eso siempre llevaba un pañuelo enorme.', 'Fantasía', '', 'girar', 'el_dragon_de_colores_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_dragon_de_colores_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='Un viaje a la luna');
+DELETE FROM Cuentos WHERE titulo='Un viaje a la luna';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'Un viaje a la luna', 'Carlos Pérez', 1, 'Nico llevó dos bocadillos a la Luna. Uno para el viaje de ida y otro para la vuelta. Al aterrizar, vio dos orejas blancas.', 'Espacio', '', 'aparecer', 'un_viaje_a_la_luna_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'un_viaje_a_la_luna_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El pequeño explorador');
+DELETE FROM Cuentos WHERE titulo='El pequeño explorador';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El pequeño explorador', 'Sofía Martín', 1, 'El mapa de Bruno terminaba al pie de una cascada. Un tucán le quitó el lápiz del bolsillo y dibujó una flecha hacia arriba.', 'Aventura', '', 'flotar', 'el_pequeno_explorador_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_pequeno_explorador_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='La estrella perdida');
+DELETE FROM Cuentos WHERE titulo='La estrella perdida';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'La estrella perdida', 'Elena Torres', 1, 'Vera encontró una estrella en el bolsillo de su vestido. Al mirar al cielo, vio que a la Osa Mayor le faltaba la punta de la cola.', 'Fantasía', '', 'saltar', 'la_estrella_perdida_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'la_estrella_perdida_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El gato aventurero');
+DELETE FROM Cuentos WHERE titulo='El gato aventurero';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El gato aventurero', 'Pablo Sánchez', 1, 'En su primer día de explorador, Mico oyó un pío bajo una teja. Era una golondrina tan pequeña que le cabía en el sombrero.', 'Aventura', '', 'girar', 'el_gato_aventurero_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_gato_aventurero_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='La tortuga y la liebre');
+DELETE FROM Cuentos WHERE titulo='La tortuga y la liebre';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'La tortuga y la liebre', 'Adaptación tradicional', 1, 'La liebre salió disparada. La tortuga avanzó pasito a pasito. A mitad del camino, la liebre vio una sombra fresca y cerró los ojos un momento.', 'Fábula', '', 'aparecer', 'la_tortuga_y_la_liebre_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'la_tortuga_y_la_liebre_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El jardín secreto');
+DELETE FROM Cuentos WHERE titulo='El jardín secreto';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El jardín secreto', 'Lucía Romero', 1, 'En el costurero de la abuela, Julia encontró una llave dorada. La puerta que abría llevaba tantos años cerrada que le habían crecido rosas.', 'Fantasía', '', 'flotar', 'el_jardin_secreto_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_jardin_secreto_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='Mi amigo el dinosaurio');
+DELETE FROM Cuentos WHERE titulo='Mi amigo el dinosaurio';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'Mi amigo el dinosaurio', 'Daniel Flores', 1, 'A Teo le daba miedo la oscuridad. A su dinosaurio también, aunque era tan grande que podía asomarse por encima de los árboles.', 'Amistad', '', 'saltar', 'mi_amigo_el_dinosaurio_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'mi_amigo_el_dinosaurio_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='La nube viajera');
+DELETE FROM Cuentos WHERE titulo='La nube viajera';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'La nube viajera', 'Isabel Díaz', 1, 'Una nube recorrió el mundo en busca de un sitio donde dejar la lluvia. Sobre el mar había agua de sobra y en la ciudad todos abrían paraguas.', 'Naturaleza', '', 'girar', 'la_nube_viajera_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'la_nube_viajera_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El pirata del arcoíris');
+DELETE FROM Cuentos WHERE titulo='El pirata del arcoíris';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El pirata del arcoíris', 'Miguel Castro', 1, 'Cada vez que llovía, el capitán Sol perseguía el final del arcoíris. Un martes, su loro gritó «¡Tierra!» y señaló una isla de arena dorada.', 'Aventura', '', 'aparecer', 'el_pirata_del_arcoiris_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_pirata_del_arcoiris_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='La pequeña astronauta');
+DELETE FROM Cuentos WHERE titulo='La pequeña astronauta';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'La pequeña astronauta', 'Andrea Morales', 1, 'En el bolsillo de su traje espacial, Ada encontró una semilla de girasol. «¿Hacia dónde mirarás aquí arriba?», le preguntó mientras la plantaba.', 'Espacio', '', 'flotar', 'la_pequena_astronauta_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'la_pequena_astronauta_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El misterio del castillo');
+DELETE FROM Cuentos WHERE titulo='El misterio del castillo';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El misterio del castillo', 'Natalia Vega', 1, 'A medianoche, después de las doce campanadas, sonaban tres golpes en la torre. Martín subió con su farol y pegó la oreja al viejo reloj.', 'Misterio', '', 'saltar', 'el_misterio_del_castillo_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_misterio_del_castillo_pagina1.jpg');
+DELETE FROM Paginas WHERE cuento_id IN (SELECT id FROM Cuentos WHERE titulo='El mundo de los animales');
+DELETE FROM Cuentos WHERE titulo='El mundo de los animales';
+INSERT INTO Cuentos (usuario_id, titulo, autores, numerodepaginas, descripcion, genero, sonido, animacion, imagenportada) VALUES (1, 'El mundo de los animales', 'Carmen Gil', 1, 'El león afinó su guitarra. La jirafa probó la trompeta. El elefante levantó las patas sobre el tambor. Faltaba alguien que marcara el ritmo.', 'Naturaleza', '', 'girar', 'el_mundo_de_los_animales_pagina1.jpg');
+INSERT INTO Paginas (cuento_id, numero_pagina, imagen) VALUES (last_insert_rowid(), 1, 'el_mundo_de_los_animales_pagina1.jpg');
+COMMIT;
