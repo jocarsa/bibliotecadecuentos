@@ -4,7 +4,7 @@
 $basededatos = new SQLite3('biblioteca_infantil.db');
 
 // Le pedimos algo a la base de datos
-$resultado = $basededatos->query("SELECT * FROM cuentos");
+$resultado = $basededatos->query("SELECT * FROM Cuentos");
 
 // Creo una cadena que al principio no vale nada
 $cadena = [];
