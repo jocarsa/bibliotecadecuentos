@@ -1,85 +1,40 @@
 (function(){
   "use strict";
 
-  /* ---------- Datos de los cuentos ---------- */
-  var LIBROS = [
-    { id:"bosque", titulo:"El bosque mágico", autor:"Ana López", genero:"Fantasía", tinta:"#134837",
-      capa:"assets/capas/bosque.jpg", capaAlt:"Portada de El bosque mágico: un sendero entre árboles y setas rojas",
-      selos:[["Fantasía","genero"],["Con audio","audio"]], audio:"assets/audios/bosque.mp3",
-      paginas:[
-        { img:"assets/capas/bosque.jpg", alt:"Un sendero de piedra entre árboles y setas rojas",
-          texto:"Leo oyó que alguien pasaba una página dentro del roble. Llamó con los nudillos y, entre dos raíces, se abrió una puerta diminuta." },
-        { img:"assets/paginas/bosque-2.jpg", alt:"Un jardín secreto lleno de flores",
-          texto:"Un búho le ofreció un libro en blanco. «Te toca a ti», le dijo. Leo escribió la primera palabra y, allá arriba, al roble le brotó una hoja." },
-        { img:"assets/capas/bosque.jpg", alt:"El sendero del bosque mágico entre los árboles",
-          texto:"Leo escribió sobre el sol, la lluvia y una puerta diminuta. Cuando cerró el libro, el bosque entero susurró: «Mañana, otra historia». Y Leo volvió a casa con una hoja verde en el bolsillo." }
-      ] },
-    { id:"princesa", titulo:"La princesa valiente", autor:"Laura García", genero:"Aventura", tinta:"#942d3a",
-      capa:"assets/capas/princesa.jpg", capaAlt:"Portada de La princesa valiente",
-      selos:[["Aventura","genero"],["Nuevo","novo"],["Con audio","audio"]], audio:"assets/audios/princesa.mp3",
-      paginas:[
-        { img:"assets/capas/princesa.jpg", alt:"La princesa Valentina con su linterna", pos:"center 20%",
-          texto:"La princesa Valentina guardaba una espada de madera y un corazón muy valiente. Una noche, la luz del faro del reino se apagó y los barcos no encontraban el puerto." },
-        { img:"assets/capas/princesa.jpg", alt:"Valentina cruzando el puente de piedra", pos:"center 55%",
-          texto:"Valentina cruzó el puente de piedra con su linterna encendida. El viento soplaba fuerte, pero ella cantaba bajito para no tener miedo." },
-        { img:"assets/capas/princesa.jpg", alt:"El faro encendido sobre el puerto", pos:"center 85%",
-          texto:"Al llegar, encendió el faro con ayuda del viejo farolero. Los barcos volvieron a casa y todo el reino aplaudió a su princesa valiente." }
-      ] },
-    { id:"dragon", titulo:"El dragón de colores", autor:"Marta Ruiz", genero:"Fantasía", tinta:"#13567b",
-      capa:"assets/capas/dragon.jpg", capaAlt:"Portada de El dragón de colores",
-      selos:[["Fantasía","genero"],["Con audio","audio"]], audio:"assets/audios/dragon.mp3",
-      paginas:[
-        { img:"assets/capas/dragon.jpg", alt:"Dino, el dragón pequeño, soplando burbujas de colores", pos:"center 20%",
-          texto:"Dino era un dragón pequeño que no echaba fuego: echaba burbujas de colores. Cada mañana pintaba el cielo de rosa, verde y azul." },
-        { img:"assets/capas/dragon.jpg", alt:"La plaza llena de burbujas brillantes", pos:"center 55%",
-          texto:"Un día, las nubes se pusieron grises y el pueblo perdió la sonrisa. Dino sopló y sopló hasta llenar la plaza de burbujas brillantes." },
-        { img:"assets/capas/dragon.jpg", alt:"Los niños persiguiendo los colores de Dino", pos:"center 85%",
-          texto:"Los niños reían persiguiendo los colores. Desde entonces, cuando el cielo se pone gris, todos llaman a Dino, el dragón de colores." }
-      ] },
-    { id:"luna", titulo:"Un viaje a la luna", autor:"Carlos Pérez", genero:"Espacio", tinta:"#253768",
-      capa:"assets/capas/luna.jpg", capaAlt:"Portada de Un viaje a la luna",
-      selos:[["Espacio","genero"],["Con audio","audio"]], audio:"assets/audios/luna.mp3",
-      paginas:[
-        { img:"assets/capas/luna.jpg", alt:"El cohete de cajas de Tomás listo para despegar", pos:"center 20%",
-          texto:"Tomás construyó un cohete con cajas, una manta y mucha imaginación. Su gata Luna se sentó a su lado con el casco puesto." },
-        { img:"assets/capas/luna.jpg", alt:"El cohete pasando junto a las estrellas", pos:"center 55%",
-          texto:"¡Tres, dos, uno… despegue! Pasaron junto a las estrellas y saludaron a un cometa que llevaba prisa." },
-        { img:"assets/capas/luna.jpg", alt:"Tomás y Luna comiendo galletas en la Luna", pos:"center 85%",
-          texto:"En la Luna plantaron una banderita y comieron galletas flotando. Al volver, Tomás dibujó el viaje para no olvidarlo nunca." }
-      ] },
-    { id:"estrella", titulo:"La estrella perdida", autor:"Elena Torres", genero:"Fantasía", tinta:"#513878",
-      capa:"assets/capas/estrella.jpg", capaAlt:"Portada de La estrella perdida",
-      selos:[["Fantasía","genero"],["Nuevo","novo"],["Con audio","audio"]], audio:"assets/audios/estrella.mp3",
-      paginas:[
-        { img:"assets/capas/estrella.jpg", alt:"La estrellita Brisa cayendo en el jardín de Nora", pos:"center 20%",
-          texto:"Una noche, la estrellita Brisa se cayó del cielo y aterrizó suavemente en el jardín de Nora." },
-        { img:"assets/capas/estrella.jpg", alt:"Brisa brillando dentro de un tarro de cristal", pos:"center 55%",
-          texto:"Nora la guardó en un tarro de cristal y le contó cuentos para que no tuviera miedo de la oscuridad." },
-        { img:"assets/capas/estrella.jpg", alt:"Brisa brillando de nuevo en el cielo", pos:"center 85%",
-          texto:"Al amanecer, el viento la subió de nuevo al cielo. Desde entonces, Brisa brilla un poquito más fuerte sobre la casa de Nora." }
-      ] },
-    { id:"gato", titulo:"El gato aventurero", autor:"Pablo Sánchez", genero:"Aventura", tinta:"#8f3227",
-      capa:"assets/capas/gato.jpg", capaAlt:"Portada de El gato aventurero: Milo, un gato naranja con pañuelo rojo, sentado sobre un muro de piedra al atardecer",
-      selos:[["Aventura","genero"],["Con audio","audio"]], audio:"assets/audios/gato.mp3",
-      paginas:[
-        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
-          texto:"Milo era un gato aventurero con un mapa dibujado en una servilleta. Buscaba el tesoro escondido del barrio." },
-        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
-          texto:"Cruzó el mercado, saludó a las palomas y siguió las huellas de patitas hasta el parque." },
-        { img:"assets/capas/gato.jpg", alt:"Milo, el gato naranja con pañuelo rojo, sentado sobre un muro mirando la ciudad al atardecer",
-          texto:"El tesoro era una caja de sardinas y una manta suave al sol. Milo compartió el festín con sus amigos. ¡Qué gran aventura!" }
-      ] }
-  ];
+  /* ---------- Cuentos: el contenido escrito viene de la base ----------
+     La página no trae ningún cuento propio: título, autores, género,
+     descripción y páginas salen de listar.php. Sin servidor PHP la
+     estantería queda vacía, sin cuentos inventados. Solo la portada
+     y la narración pueden venir de la página (decisión del dueño),
+     y únicamente cuando la base no trae una portada/sonido válidos:
+     si la base trae los suyos, esos mandan. */
+  var LIBROS = [];
+
+  /* Portadas y narraciones de la página, por título normalizado.
+     No llevan texto de cuento: eso viene solo de la base. */
+  var RECURSOS_PAGINA = {
+    "el bosque magico": { capa: "assets/capas/bosque.jpg", audio: "assets/audios/bosque.mp3", tinta: "#134837" },
+    "la princesa valiente": { capa: "assets/capas/princesa.jpg", audio: "assets/audios/princesa.mp3", tinta: "#942d3a" },
+    "el dragon de colores": { capa: "assets/capas/dragon.jpg", audio: "assets/audios/dragon.mp3", tinta: "#13567b" },
+    "un viaje a la luna": { capa: "assets/capas/luna.jpg", audio: "assets/audios/luna.mp3", tinta: "#253768" },
+    "la estrella perdida": { capa: "assets/capas/estrella.jpg", audio: "assets/audios/estrella.mp3", tinta: "#513878" },
+    "el gato aventurero": { capa: "assets/capas/gato.jpg", audio: "assets/audios/gato.mp3", tinta: "#8f3227" },
+    "el pequeno explorador": { audio: "assets/audios/explorador.mp3" },
+    "la tortuga y la liebre": { audio: "assets/audios/tortuga.mp3" },
+    "el jardin secreto": { audio: "assets/audios/jardin.mp3" },
+    "mi amigo el dinosaurio": { audio: "assets/audios/dinosaurio.mp3" },
+    "la nube viajera": { audio: "assets/audios/nube.mp3" },
+    "el pirata del arcoiris": { audio: "assets/audios/pirata.mp3" },
+    "la pequena astronauta": { audio: "assets/audios/astronauta.mp3" },
+    "el misterio del castillo": { audio: "assets/audios/castillo.mp3" },
+    "el mundo de los animales": { audio: "assets/audios/animales.mp3" }
+  };
 
   function $(id){ return document.getElementById(id); }
   var vistaIntro = $("vista-intro"), vistaBiblio = $("vista-biblioteca"),
       vistaLogin = $("vista-login"), vistaCrear = $("vista-crear"), vistaPanel = $("vista-panel");
   var vistaActual = "intro", libroActual = null, sesion = null;
-  /* Los 6 cuentos conocidos de la página (portada, páginas y audio
-     propios); al cargar, la lista real de la base de datos (listar.php)
-     los sustituye sin duplicar: esos 6 conservan sus recursos y los
-     demás vienen con portada, descripción, sonido y páginas de la base. */
-  var LIBROS_MUESTRA = LIBROS, PANEL_LIBROS = null, cargandoCuentos = null;
+  var PANEL_LIBROS = null, cargandoCuentos = null;
 
   /* ---------- Aviso ---------- */
   var toast = $("toast"), toastTimer = null;
@@ -929,7 +884,7 @@
       cargarCuentosDelServidor();
     }).catch(function(){
       /* Sin respuesta de sesión se intenta igualmente la lista pública;
-         si tampoco hay servidor PHP, quedan los cuentos de la página. */
+         si tampoco hay servidor PHP, la estantería queda vacía. */
       cargarCuentosDelServidor();
     });
   }
@@ -937,9 +892,11 @@
   /* listar.php lee sin sesión (biblioteca pública) y devuelve id,
      título, autores, número de páginas, descripción, género, sonido,
      animación, portada y las páginas ordenadas; con sesión, además
-     puede_borrar. Los 6 cuentos conocidos conservan la portada, las
-     páginas y el audio que ya trae la página; los demás usan lo que
-     viene de la base de datos. */
+     puede_borrar. El contenido escrito viene de la base: título,
+     autores, género, descripción y páginas. Portada y narración de
+     la página solo entran cuando la base no trae una válida (data
+     URL, URL o ruta); un nombre suelto tipo «portada1.jpg» no
+     existe como archivo, así que no cuenta como válida. */
   function rutaDeLaBase(valor, carpeta){
     var v = typeof valor === "string" ? valor.trim() : "";
     if (!v) return "";
@@ -952,30 +909,11 @@
     return carpeta ? carpeta + v : "";
   }
   function libroDesdeServidor(fila){
-    var existente = null;
-    LIBROS_MUESTRA.forEach(function(l){
-      if (existente) return;
-      var yaAsignado = typeof l.id === "number" && String(l.id) !== String(fila.id);
-      if (!yaAsignado &&
-          normalizar(l.titulo) === normalizar(fila.titulo || "") &&
-          normalizar(l.autor) === normalizar(fila.autores || "")) existente = l;
-    });
+    /* Texto solo de la base; portada/audio de la página como reserva. */
     var n = parseInt(fila.numerodepaginas, 10);
     if (isNaN(n) || n < 1) n = 1;
     var animaciones = ["flotar", "saltar", "girar", "aparecer"];
     var animacion = animaciones.indexOf(fila.animacion) >= 0 ? fila.animacion : "";
-    if (existente) {
-      existente.id = fila.id;
-      existente.titulo = fila.titulo;
-      existente.autor = fila.autores;
-      if (fila.genero) existente.genero = fila.genero;
-      if (fila.descripcion) existente.descripcion = fila.descripcion;
-      if (animacion) existente.animacion = animacion;
-      existente.numerodepaginas = n;
-      existente.puedeBorrar = !!fila.puede_borrar;
-      existente.eliminado = false;
-      return existente;
-    }
     var paginas = (Array.isArray(fila.paginas) ? fila.paginas.slice() : [])
       .sort(function(a, b){
         return (parseInt(a.numero_pagina, 10) || 0) -
@@ -996,28 +934,14 @@
                      alt: "Libro abierto de fieltro", contida: true,
                      texto: fila.descripcion || "" });
     }
-    /* La portada de la base solo vale si es una imagen de verdad
-       (data URL, URL o ruta); un nombre suelto tipo «portada1.jpg»
-       no existe como archivo, así que se usa la primera página. */
-    var capa = rutaDeLaBase(fila.imagenportada, "");
+    /* Portada y sonido de la base mandan si son de verdad (data URL,
+       URL o ruta). Si no, entran la portada y la narración de la
+       página para ese título; sin portada de página, la primera
+       página del cuento; y sin ninguna, la genérica de fieltro. */
+    var recurso = RECURSOS_PAGINA[normalizar(fila.titulo || "")] || {};
+    var capa = rutaDeLaBase(fila.imagenportada, "") || recurso.capa || "";
     if (!capa && !paginas[0].contida) capa = paginas[0].img;
-    /* Narraciones de la página para los cuentos de la base que no
-       traían audio propio (sonido era un nombre suelto sin archivo):
-       el botón Escuchar las reproduce igual que en los 6 conocidos.
-       Si la base trae un sonido de verdad (URL o ruta), ese manda. */
-    var AUDIOS_PAGINA = {
-      "el pequeno explorador": "assets/audios/explorador.mp3",
-      "la tortuga y la liebre": "assets/audios/tortuga.mp3",
-      "el jardin secreto": "assets/audios/jardin.mp3",
-      "mi amigo el dinosaurio": "assets/audios/dinosaurio.mp3",
-      "la nube viajera": "assets/audios/nube.mp3",
-      "el pirata del arcoiris": "assets/audios/pirata.mp3",
-      "la pequena astronauta": "assets/audios/astronauta.mp3",
-      "el misterio del castillo": "assets/audios/castillo.mp3",
-      "el mundo de los animales": "assets/audios/animales.mp3"
-    };
-    var audio = rutaDeLaBase(fila.sonido, "") ||
-                AUDIOS_PAGINA[normalizar(fila.titulo || "")] || "";
+    var audio = rutaDeLaBase(fila.sonido, "") || recurso.audio || "";
     var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
     var selos = [[fila.genero || "Cuento", "genero"]];
     if (audio) selos.push(["Con audio", "audio"]);
@@ -1025,7 +949,7 @@
       id: fila.id, titulo: fila.titulo, autor: fila.autores,
       genero: fila.genero || "", descripcion: fila.descripcion || "",
       animacion: animacion,
-      tinta: paleta[(fila.titulo || "").length % paleta.length],
+      tinta: recurso.tinta || paleta[(fila.titulo || "").length % paleta.length],
       capa: capa || "recursos/libro-cuento.webp",
       capaAlt: capa ? "Portada de " + (fila.titulo || "cuento")
                     : "Portada genérica: libro cerrado naranja con una estrella y un corazón",
