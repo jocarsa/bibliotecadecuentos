@@ -17,7 +17,7 @@ Relaciones
 - USUARIOS se relaciona con CUENTOS mediante usuario_id.
 - CUENTOS se relaciona con PAGINAS mediante cuento_id.
 
-Código de acceso
+Código de acceso 
 
 Se ha asignado un código de acceso común para todos los usuarios:
 
