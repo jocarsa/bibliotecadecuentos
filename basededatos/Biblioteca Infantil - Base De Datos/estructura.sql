@@ -2,7 +2,8 @@ CREATE TABLE Usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario TEXT,
     contrasena TEXT,
-    personas TEXT
+    personas TEXT,
+    codigo TEXT
 );
 
 CREATE TABLE Cuentos (

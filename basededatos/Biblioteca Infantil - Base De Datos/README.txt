@@ -17,6 +17,14 @@ Relaciones
 - USUARIOS se relaciona con CUENTOS mediante usuario_id.
 - CUENTOS se relaciona con PAGINAS mediante cuento_id.
 
+Código de acceso
+
+Se ha asignado un código de acceso común para todos los usuarios:
+
+Código: CUENTITOS2026
+
+Este código está guardado en la base de datos y es compartido por todos los usuarios.
+
 Archivos incluidos
 
 - biblioteca_infantil.db: archivo de la base de datos.
