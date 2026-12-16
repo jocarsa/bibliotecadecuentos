@@ -420,7 +420,7 @@
   .admin-inner.estrecho{width:min(640px,100%)}
   .admin .marca{display:block;padding:0;margin:0 0 24px;text-align:left;color:#f4ecd7;line-height:0;max-width:100%;transition:transform .15s ease}
   .admin .marca:hover{transform:translateY(-2px)}
-  .aviso-demo{
+  .aviso-real{
     background:#fff3cf;color:#4a3205;border:3px solid #e3b959;border-radius:16px;
     font-size:20px;font-weight:700;line-height:1.5;padding:16px 20px;margin:24px 0 0;
   }

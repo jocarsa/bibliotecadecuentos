@@ -75,6 +75,9 @@
   var vistaIntro = $("vista-intro"), vistaBiblio = $("vista-biblioteca"),
       vistaLogin = $("vista-login"), vistaCrear = $("vista-crear"), vistaPanel = $("vista-panel");
   var vistaActual = "intro", libroActual = null, sesion = null;
+  /* Los 6 cuentos de la portada pública; al entrar en el panel se
+     sustituyen por la lista real de la base de datos (listar.php). */
+  var LIBROS_MUESTRA = LIBROS, PANEL_LIBROS = null, cargandoCuentos = null;
 
   /* ---------- Aviso ---------- */
   var toast = $("toast"), toastTimer = null;
@@ -184,12 +187,12 @@
     var h = typeof hashDestino === "string" ? hashDestino : (location.hash || "");
     if (h === "#biblioteca") { mostrarVista("biblioteca"); }
     else if (h === "#admin") {
-      if (sesion) { mostrarVista("panel", "panel-titulo"); }
+      if (sesion) { renderPanel(); mostrarVista("panel", "panel-titulo"); cargarCuentosDelServidor(); }
       else { mostrarVista("login", "login-titulo"); }
     }
     else if (h === "#admin/crear") { mostrarVista("crear", "crear-titulo"); }
     else if (h === "#admin/panel") {
-      if (sesion) { renderPanel(); mostrarVista("panel", "panel-titulo"); }
+      if (sesion) { renderPanel(); mostrarVista("panel", "panel-titulo"); cargarCuentosDelServidor(); }
       else { mostrarVista("login", "login-titulo"); }
     }
     else if (h.indexOf("#libro/") === 0) {
@@ -217,7 +220,7 @@
       contagem = $("contagem"), semResultado = $("sem-resultado"),
       biblioInner = document.querySelector(".biblio-inner");
   var fichas = [], muestra = null, enPuntero = null, sinHover = null,
-      relojDemo = 0, demoHecha = false, cuentaCapas = 1;
+      relojApertura = 0, aperturaHecha = false, cuentaCapas = 1;
   var punteroFino = window.matchMedia("(any-hover:hover) and (any-pointer:fine)");
   function sinMov(){ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   var curva = function(t){ return t * t * (3 - 2 * t); };
@@ -397,22 +400,22 @@
         else libro.boton.classList.add("bc-abierto");
       });
   }
-  function detenerDemo(){
-    clearTimeout(relojDemo);
-    demoHecha = true;
+  function detenerApertura(){
+    clearTimeout(relojApertura);
+    aperturaHecha = true;
     if (muestra && enPuntero !== muestra) previsualizar(muestra, false);
   }
-  function demo(retardo){
-    clearTimeout(relojDemo);
+  function aperturaAutomatica(retardo){
+    clearTimeout(relojApertura);
     if (sinMov()) return;
-    demoHecha = true;
-    relojDemo = setTimeout(function(){
+    aperturaHecha = true;
+    relojApertura = setTimeout(function(){
       if (lectorAbierto || muestra || enPuntero || vistaActual !== "biblioteca") return;
       var libro = null;
       fichas.forEach(function(f){ if (!libro && !f.boton.hidden) libro = f; });
       if (!libro) return;
       previsualizar(libro, true);
-      relojDemo = setTimeout(function(){
+      relojApertura = setTimeout(function(){
         if (muestra === libro && !enPuntero) previsualizar(libro, false);
       }, 2550);
     }, retardo);
@@ -423,7 +426,7 @@
     fichas = [];
     muestra = null; enPuntero = null;
     LIBROS.forEach(function(libro){
-      if (libro.oculto) return;
+      if (libro.oculto || libro.eliminado) return;
       var ficha = crearTomo(libro, false);
       var boton = document.createElement("button");
       boton.type = "button";
@@ -444,8 +447,8 @@
         if (ev.pointerType !== "mouse" || !punteroFino.matches || sinMov() || lectorAbierto || sinHover === ficha) return;
         sinHover = null;
         enPuntero = ficha;
-        detenerDemo();
-        relojDemo = setTimeout(function(){
+        detenerApertura();
+        relojApertura = setTimeout(function(){
           if (!lectorAbierto && muestra !== ficha && enPuntero === ficha) previsualizar(ficha, true);
         }, 170);
       });
@@ -453,7 +456,7 @@
         if (sinHover === ficha) sinHover = null;
         if (enPuntero !== ficha) return;
         enPuntero = null;
-        clearTimeout(relojDemo);
+        clearTimeout(relojApertura);
         if (!lectorAbierto && muestra === ficha) previsualizar(ficha, false);
       });
       boton.addEventListener("click", function(){
@@ -499,7 +502,7 @@
     muestra = null;
     semResultado.hidden = visiveis !== 0;
     grade.hidden = visiveis === 0;
-    var enEstanteria = LIBROS.filter(function(l){ return !l.oculto; }).length;
+    var enEstanteria = LIBROS.filter(function(l){ return !l.oculto && !l.eliminado; }).length;
     if (enEstanteria === 0) {
       $("vazio-titulo").textContent = "La estantería está vacía";
       $("vazio-texto").textContent = "Todavía no hay cuentos para leer. Vuelve pronto.";
@@ -512,29 +515,29 @@
       contagem.textContent = visiveis + (visiveis === 1 ? " libro" : " libros");
     }
   }
-  campo.addEventListener("input", function(){ detenerDemo(); filtrar(); });
-  campoGenero.addEventListener("change", function(){ detenerDemo(); filtrar(); });
+  campo.addEventListener("input", function(){ detenerApertura(); filtrar(); });
+  campoGenero.addEventListener("change", function(){ detenerApertura(); filtrar(); });
   $("btn-todos").addEventListener("click", function(){
     campo.value = ""; campoGenero.value = ""; filtrar(); campo.focus();
   });
   $("btn-explorar").addEventListener("click", function(){
-    detenerDemo();
+    detenerApertura();
     document.querySelector(".biblio-cabeca").scrollIntoView({
       block: "start", behavior: sinMov() ? "auto" : "smooth"
     });
-    demo(670);
+    aperturaAutomatica(670);
   });
   renderBiblioteca();
   /* Primeiro livro abre sozinho uma vez quando entra no ecra (original) */
   if (window.IntersectionObserver && fichas.length) {
-    var observarDemo = new IntersectionObserver(function(entradas){
+    var observarApertura = new IntersectionObserver(function(entradas){
       if (entradas[0].isIntersecting && entradas[0].intersectionRatio >= .68 &&
-          vistaActual === "biblioteca" && !demoHecha) {
-        demo(1100);
-        observarDemo.disconnect();
+          vistaActual === "biblioteca" && !aperturaHecha) {
+        aperturaAutomatica(1100);
+        observarApertura.disconnect();
       }
     }, { threshold: .68 });
-    observarDemo.observe(fichas[0].hueco);
+    observarApertura.observe(fichas[0].hueco);
   }
 
   /* ---------- Leitor: o mesmo livro voa para o centro ja aberto (FLIP) ---------- */
@@ -602,8 +605,8 @@
   function abrirLector(libro, opciones){
     if (lectorAbierto) return;
     opciones = opciones || {};
-    clearTimeout(relojDemo);
-    demoHecha = true;
+    clearTimeout(relojApertura);
+    aperturaHecha = true;
     enPuntero = null;
     var ficha = opciones.ficha || null;
     if (muestra && muestra !== ficha) previsualizar(muestra, false);
@@ -790,14 +793,14 @@
     audioEstado.textContent = "Fin del cuento. ¡A leer otro!";
   });
 
-  /* ---------- Admin: sesión ---------- */
+  /* ---------- Admin: sesión y cuentos reales de la base de datos ---------- */
+  var panelError = "";
   function actualizarSesionUI(){
     $("panel-saludo").textContent = sesion ? "Hola, " + sesion.usuario : "";
   }
   function entrarEnPanel(usuario, mensaje){
     sesion = { usuario: usuario };
     actualizarSesionUI();
-    renderPanel();
     irA("#admin/panel");
     if (mensaje) mostrarAviso(mensaje);
   }
@@ -817,32 +820,173 @@
     cajaError.hidden = true;
     return true;
   }
+  /* Habla con los controladores PHP que ya trae el proyecto. Sin datos
+     es una petición GET; con datos, POST en JSON, siempre con la sesión. */
+  function pedirServidor(ruta, datos){
+    var opciones = { credentials: "same-origin",
+                     headers: { "Accept": "application/json" } };
+    if (datos !== undefined) {
+      opciones.method = "POST";
+      opciones.headers["Content-Type"] = "application/json";
+      opciones.body = JSON.stringify(datos);
+    }
+    return fetch(ruta, opciones).then(function(respuesta){
+      return respuesta.json().catch(function(){ return {}; }).then(function(cuerpo){
+        if (!respuesta.ok) {
+          var error = new Error(cuerpo.error || "No se pudo completar la operación. Inténtalo otra vez.");
+          error.estado = respuesta.status;
+          throw error;
+        }
+        return cuerpo;
+      });
+    });
+  }
+  function mensajeSinServidor(){
+    return "No se pudo conectar con el servidor PHP. Abre el sitio con PHP (php -S localhost:8000) para trabajar con la base de datos.";
+  }
+  /* Cuenta real: el PHP comprueba el código de invitación contra la base
+     de datos y solo entonces guarda el usuario. */
+  function pedirCuenta(datos, cajaError, formulario){
+    var boton = formulario.querySelector('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    cajaError.hidden = true;
+    return pedirServidor("../admin/controladores/login.php", datos).catch(function(error){
+      cajaError.textContent = error instanceof TypeError ? mensajeSinServidor() : error.message;
+      cajaError.hidden = false;
+      throw error;
+    }).then(function(resultado){
+      if (boton) boton.disabled = false;
+      return resultado;
+    }, function(error){
+      if (boton) boton.disabled = false;
+      throw error;
+    });
+  }
   $("form-login").addEventListener("submit", function(ev){
     ev.preventDefault();
     var usuario = $("login-usuario"), clave = $("login-clave");
     if (!validarCampos([[usuario, "el usuario"], [clave, "la contraseña"]], $("login-error"))) return;
-    clave.value = "";
-    entrarEnPanel(usuario.value.trim(), "¡Hola, " + usuario.value.trim() + "!");
+    var nombre = usuario.value.trim();
+    pedirCuenta({ accion: "entrar", usuario: nombre, contrasena: clave.value },
+                $("login-error"), this).then(function(){
+      clave.value = "";
+      entrarEnPanel(nombre, "¡Hola, " + nombre + "!");
+    }).catch(function(){ clave.value = ""; });
   });
   $("form-crear").addEventListener("submit", function(ev){
     ev.preventDefault();
-    var usuario = $("crear-usuario"), clave = $("crear-clave"), codigo = $("crear-codigo");
-    if (!validarCampos([[usuario, "el usuario"], [clave, "la contraseña"],
+    var usuario = $("crear-usuario"), personas = $("crear-personas"),
+        clave = $("crear-clave"), codigo = $("crear-codigo");
+    if (!validarCampos([[usuario, "el usuario"], [personas, "los nombres de la pareja"],
+                        [clave, "la contraseña"],
                         [codigo, "el código de invitación de la sala"]], $("crear-error"))) return;
-    clave.value = ""; codigo.value = "";
-    entrarEnPanel(usuario.value.trim(), "Cuenta creada. ¡Hola, " + usuario.value.trim() + "!");
+    var nombre = usuario.value.trim();
+    pedirCuenta({
+      accion: "registrar",
+      usuario: nombre,
+      contrasena: clave.value,
+      personas: personas.value.trim(),
+      codigo: codigo.value.trim()
+    }, $("crear-error"), this).then(function(){
+      clave.value = ""; codigo.value = "";
+      entrarEnPanel(nombre, "Cuenta creada y guardada. ¡Hola, " + nombre + "!");
+    }).catch(function(){ clave.value = ""; });
   });
   $("ir-crear").addEventListener("click", function(){ irA("#admin/crear"); });
   $("ir-login").addEventListener("click", function(){ irA("#admin"); });
   $("btn-ver-biblioteca").addEventListener("click", function(){ irA("#biblioteca"); });
   $("btn-salir").addEventListener("click", function(){
-    sesion = null;
-    actualizarSesionUI();
-    irA("#");
-    mostrarAviso("Sesión cerrada. Hasta pronto.");
+    function salir(){
+      sesion = null;
+      PANEL_LIBROS = null;
+      panelError = "";
+      LIBROS = LIBROS_MUESTRA.filter(function(l){ return !l.eliminado; });
+      actualizarSesionUI();
+      renderBiblioteca(); renderPanel();
+      irA("#");
+      mostrarAviso("Sesión cerrada. Hasta pronto.");
+    }
+    pedirServidor("../admin/controladores/login.php", { accion: "salir" }).then(salir, salir);
   });
+  /* Si la sesión PHP sigue viva al recargar, el panel vuelve solo. */
+  function restaurarSesion(){
+    pedirServidor("../admin/controladores/login.php", { accion: "sesion" }).then(function(r){
+      if (!r || !r.usuario) return;
+      sesion = { usuario: r.usuario };
+      actualizarSesionUI();
+      if (location.hash === "#admin" || location.hash === "#admin/panel") enrutar();
+      else cargarCuentosDelServidor();
+    }).catch(function(){ /* sin servidor PHP: la biblioteca pública sigue igual */ });
+  }
 
-  /* ---------- Admin: lista de cuentos ---------- */
+  /* listar.php devuelve id, título, autores, número de páginas, género y
+     si esta cuenta puede borrarlo. Para los cuentos conocidos se aprovecha
+     la portada, las páginas y el audio que ya trae la página; para los
+     demás se usa la portada de fieltro hasta que el PHP devuelva más datos. */
+  function libroDesdeServidor(fila){
+    var existente = null;
+    LIBROS_MUESTRA.concat(LIBROS).forEach(function(l){
+      if (existente) return;
+      if (String(l.id) === String(fila.id) ||
+          (normalizar(l.titulo) === normalizar(fila.titulo || "") &&
+           normalizar(l.autor) === normalizar(fila.autores || ""))) existente = l;
+    });
+    var n = parseInt(fila.numerodepaginas, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (existente) {
+      existente.id = fila.id;
+      existente.titulo = fila.titulo;
+      existente.autor = fila.autores;
+      if (fila.genero) existente.genero = fila.genero;
+      existente.numerodepaginas = n;
+      existente.puedeBorrar = !!fila.puede_borrar;
+      existente.eliminado = false;
+      return existente;
+    }
+    var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
+    var paginas = [];
+    for (var i = 0; i < Math.min(n, 100); i++) {
+      paginas.push({ img: "recursos/libro-abierto.webp",
+                     alt: "Libro abierto de fieltro", contida: true, texto: "" });
+    }
+    return {
+      id: fila.id, titulo: fila.titulo, autor: fila.autores,
+      genero: fila.genero || "", tinta: paleta[(fila.titulo || "").length % paleta.length],
+      capa: "recursos/libro-cuento.webp",
+      capaAlt: "Portada genérica: libro cerrado naranja con una estrella y un corazón",
+      generica: true, selos: [[fila.genero || "Cuento", "genero"]],
+      audio: null, oculto: false, eliminado: false,
+      numerodepaginas: n, puedeBorrar: !!fila.puede_borrar, paginas: paginas
+    };
+  }
+  function cargarCuentosDelServidor(){
+    if (!sesion) return Promise.resolve(false);
+    if (cargandoCuentos) return cargandoCuentos;
+    panelError = "";
+    renderPanel();
+    cargandoCuentos = pedirServidor("../admin/controladores/listar.php").then(function(filas){
+      if (!Array.isArray(filas)) throw new Error("El servidor no devolvió la lista de cuentos.");
+      PANEL_LIBROS = filas.map(libroDesdeServidor);
+      LIBROS = PANEL_LIBROS.slice();
+      renderBiblioteca(); renderPanel();
+      return true;
+    }).catch(function(error){
+      if (error.estado === 401) {
+        sesion = null; PANEL_LIBROS = null;
+        actualizarSesionUI(); renderPanel();
+        mostrarAviso("La sesión terminó. Entra otra vez en el panel.");
+        if (vistaActual === "panel") irA("#admin");
+      } else {
+        panelError = error instanceof TypeError ? mensajeSinServidor() : error.message;
+        renderPanel();
+        mostrarAviso(panelError);
+      }
+      return false;
+    }).then(function(r){ cargandoCuentos = null; return r; });
+    return cargandoCuentos;
+  }
+
+  /* ---------- Admin: lista real de cuentos ---------- */
   var libroAEliminar = null, ultimoFocoModal = null;
   function estadoChip(texto, clase){
     var s = document.createElement("span");
@@ -850,15 +994,27 @@
     return s;
   }
   function renderPanel(){
-    var lista = $("lista-admin");
+    var lista = $("lista-admin"), estado = $("panel-estado");
     lista.innerHTML = "";
-    var visibles = LIBROS.filter(function(l){ return !l.oculto; }).length;
-    $("panel-contagem").textContent = LIBROS.length === 0
+    if (!sesion) {
+      estado.textContent = "Entra con tu cuenta para cargar los cuentos de la base de datos.";
+      $("panel-contagem").textContent = "";
+      $("panel-vazio").hidden = true;
+      return;
+    }
+    if (PANEL_LIBROS === null) {
+      estado.textContent = panelError || "Cargando los cuentos de la base de datos…";
+      $("panel-contagem").textContent = panelError ? "" : "Cargando…";
+      $("panel-vazio").hidden = true;
+      return;
+    }
+    estado.textContent = "✓ Conectado a la base de datos: los cuentos que añadas o elimines se guardan de verdad.";
+    $("panel-contagem").textContent = PANEL_LIBROS.length === 0
       ? "Todavía no hay cuentos."
-      : LIBROS.length + (LIBROS.length === 1 ? " cuento" : " cuentos") +
-        " · " + visibles + " en la estantería";
-    $("panel-vazio").hidden = LIBROS.length !== 0;
-    LIBROS.forEach(function(libro){
+      : PANEL_LIBROS.length + (PANEL_LIBROS.length === 1 ? " cuento" : " cuentos") +
+        " en la base de datos";
+    $("panel-vazio").hidden = PANEL_LIBROS.length !== 0;
+    PANEL_LIBROS.forEach(function(libro){
       var fila = document.createElement("div"); fila.className = "fila-admin";
       var mini = document.createElement("img");
       mini.src = libro.capa; mini.alt = "";
@@ -870,13 +1026,12 @@
       var a = document.createElement("span"); a.className = "a"; a.textContent = libro.autor;
       datos.appendChild(t); datos.appendChild(a);
       var estados = document.createElement("div"); estados.className = "fila-estado";
-      estados.appendChild(libro.oculto
-        ? estadoChip("Oculto", "estado-oculto")
-        : estadoChip("En la estantería", "estado-ok"));
-      estados.appendChild(estadoChip(libro.genero || libro.selos[0][0], "estado-info"));
-      estados.appendChild(estadoChip(
-        libro.paginas.length + (libro.paginas.length === 1 ? " página" : " páginas"), "estado-info"));
-      estados.appendChild(estadoChip(libro.audio ? "Con audio" : "Sin audio", "estado-info"));
+      estados.appendChild(estadoChip("En la estantería", "estado-ok"));
+      if (libro.genero) estados.appendChild(estadoChip(libro.genero, "estado-info"));
+      var n = libro.numerodepaginas || libro.paginas.length;
+      estados.appendChild(estadoChip(n + (n === 1 ? " página" : " páginas"), "estado-info"));
+      if (libro.audio) estados.appendChild(estadoChip("Con audio", "estado-info"));
+      if (!libro.puedeBorrar) estados.appendChild(estadoChip("De otra pareja", "estado-info"));
       datos.appendChild(estados);
       fila.appendChild(datos);
 
@@ -887,22 +1042,14 @@
       ver.addEventListener("click", function(){
         abrirLector(libro, { el: mini, retorno: "#admin/panel", foco: ver });
       });
-      var ocultar = document.createElement("button");
-      ocultar.type = "button"; ocultar.className = "btn-fila";
-      ocultar.textContent = libro.oculto ? "Mostrar" : "Ocultar";
-      ocultar.setAttribute("aria-label", (libro.oculto ? "Mostrar en la estantería " : "Ocultar de la estantería ") + libro.titulo);
-      ocultar.addEventListener("click", function(){
-        libro.oculto = !libro.oculto;
-        renderBiblioteca(); renderPanel();
-        mostrarAviso(libro.oculto
-          ? "«" + libro.titulo + "» ya no se ve en la estantería."
-          : "«" + libro.titulo + "» vuelve a la estantería.");
-      });
-      var eliminar = document.createElement("button");
-      eliminar.type = "button"; eliminar.className = "btn-fila peligro"; eliminar.textContent = "Eliminar";
-      eliminar.setAttribute("aria-label", "Eliminar el cuento " + libro.titulo);
-      eliminar.addEventListener("click", function(){ pedirEliminar(libro, eliminar); });
-      botones.appendChild(ver); botones.appendChild(ocultar); botones.appendChild(eliminar);
+      botones.appendChild(ver);
+      if (libro.puedeBorrar) {
+        var eliminar = document.createElement("button");
+        eliminar.type = "button"; eliminar.className = "btn-fila peligro"; eliminar.textContent = "Eliminar";
+        eliminar.setAttribute("aria-label", "Eliminar el cuento " + libro.titulo);
+        eliminar.addEventListener("click", function(){ pedirEliminar(libro, eliminar); });
+        botones.appendChild(eliminar);
+      }
       fila.appendChild(botones);
       lista.appendChild(fila);
     });
@@ -911,7 +1058,7 @@
     libroAEliminar = libro;
     ultimoFocoModal = boton;
     $("modal-texto").textContent = "«" + libro.titulo + "», de " + libro.autor +
-      ", saldrá de la biblioteca y los niños ya no podrán leerlo.";
+      ", saldrá de la base de datos y los niños ya no podrán leerlo.";
     $("modal-eliminar").hidden = false;
     $("modal-cancelar").focus();
   }
@@ -929,12 +1076,20 @@
   });
   $("modal-confirmar").addEventListener("click", function(){
     if (!libroAEliminar) return;
-    var titulo = libroAEliminar.titulo;
-    LIBROS = LIBROS.filter(function(l){ return l !== libroAEliminar; });
-    cerrarModal();
-    renderBiblioteca(); renderPanel();
-    $("panel-titulo").focus({ preventScroll:true });
-    mostrarAviso("«" + titulo + "» eliminado de la biblioteca.");
+    var libro = libroAEliminar, titulo = libro.titulo, boton = this;
+    boton.disabled = true;
+    pedirServidor("../admin/controladores/insertar.php",
+                  { accion: "eliminar", id: Number(libro.id) }).then(function(){
+      libro.eliminado = true;
+      PANEL_LIBROS = (PANEL_LIBROS || []).filter(function(l){ return l !== libro; });
+      LIBROS = LIBROS.filter(function(l){ return l !== libro; });
+      cerrarModal();
+      renderBiblioteca(); renderPanel();
+      $("panel-titulo").focus({ preventScroll:true });
+      mostrarAviso("«" + titulo + "» eliminado de la base de datos.");
+    }).catch(function(error){
+      mostrarAviso(error instanceof TypeError ? mensajeSinServidor() : error.message);
+    }).then(function(){ boton.disabled = false; });
   });
 
   /* ---------- Admin: nuevo cuento ---------- */
@@ -1062,6 +1217,68 @@
     anadirPaginaForm();
     $("conto-error").hidden = true;
   }
+  /* La base guarda una imagen por página (Paginas.imagen), sin columna de
+     texto: una página escrita se convierte en imagen aquí, en el navegador,
+     para que el texto también quede guardado de verdad. */
+  function partirTexto(ctx, texto, anchoMax){
+    var lineas = [], actual = "";
+    texto.split(/\s+/).forEach(function(palabra){
+      var prueba = actual ? actual + " " + palabra : palabra;
+      if (ctx.measureText(prueba).width > anchoMax && actual) {
+        lineas.push(actual); actual = palabra;
+      } else actual = prueba;
+    });
+    if (actual) lineas.push(actual);
+    return lineas;
+  }
+  function dibujarTexto(ctx, texto, x, y, anchoMax, altoMax){
+    var tamano = texto.length > 420 ? 36 : texto.length > 220 ? 44 : 54;
+    ctx.fillStyle = "#3b2c1c";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    var lineas;
+    do {
+      ctx.font = tamano + "px Georgia, serif";
+      lineas = partirTexto(ctx, texto, anchoMax);
+      if (lineas.length * tamano * 1.4 <= altoMax || tamano <= 26) break;
+      tamano -= 4;
+    } while (true);
+    var altoLinea = tamano * 1.4;
+    var inicioY = y + Math.max(0, (altoMax - lineas.length * altoLinea) / 2);
+    lineas.forEach(function(linea, i){
+      ctx.fillText(linea, x + anchoMax / 2, inicioY + i * altoLinea);
+    });
+  }
+  function paginaParaServidor(pagina){
+    if (pagina.imagen && !pagina.texto) return Promise.resolve(pagina.imagen);
+    return new Promise(function(resolver){
+      var lienzo = document.createElement("canvas");
+      lienzo.width = 1200; lienzo.height = 1600;
+      var ctx = lienzo.getContext("2d");
+      ctx.fillStyle = "#f9f1dc"; ctx.fillRect(0, 0, 1200, 1600);
+      ctx.strokeStyle = "#d9b96a"; ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, 1128, 1528);
+      function terminar(){ resolver(lienzo.toDataURL("image/jpeg", 0.85)); }
+      if (!pagina.imagen) {
+        dibujarTexto(ctx, pagina.texto, 110, 140, 980, 1320);
+        terminar();
+        return;
+      }
+      var img = new Image();
+      img.onload = function(){
+        var escala = Math.max(1128 / img.naturalWidth, 1020 / img.naturalHeight);
+        var ancho = img.naturalWidth * escala, alto = img.naturalHeight * escala;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(36, 36, 1128, 1020); ctx.clip();
+        ctx.drawImage(img, 600 - ancho / 2, 546 - alto / 2, ancho, alto);
+        ctx.restore();
+        dibujarTexto(ctx, pagina.texto, 110, 1090, 980, 430);
+        terminar();
+      };
+      img.onerror = function(){ resolver(pagina.imagen); };
+      img.src = pagina.imagen;
+    });
+  }
   $("form-conto").addEventListener("submit", function(ev){
     ev.preventDefault();
     var titulo = $("conto-titulo"), autor = $("conto-autor"), categoria = $("conto-categoria");
@@ -1084,39 +1301,76 @@
       ok = false;
     }
     if (!ok) { $("conto-exito").hidden = true; return; }
+    if (!sesion) {
+      $("conto-error").textContent = "Primero entra en el panel del administrador.";
+      $("conto-error").hidden = false;
+      return;
+    }
 
-    var tituloTxt = titulo.value.trim(), autorTxt = autor.value.trim();
-    var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
-    var libro = {
-      id: "cuento-" + Date.now(),
-      titulo: tituloTxt,
-      autor: autorTxt,
-      genero: categoria.value,
-      tinta: paleta[tituloTxt.length % paleta.length],
-      animacion: $("conto-animacion").value,
-      capa: capaNueva || "recursos/libro-cuento.webp",
-      capaAlt: capaNueva ? "Portada de " + tituloTxt
-                         : "Portada genérica: libro cerrado naranja con una estrella y un corazón",
-      generica: !capaNueva,
-      selos: [[categoria.value, "genero"], ["Nuevo", "novo"], ["Sin audio", "sem"]],
-      audio: null,
-      oculto: false,
-      paginas: paginas.map(function(p){
-        return {
-          img: p.imagen || capaNueva || "recursos/libro-abierto.webp",
-          alt: p.imagen ? "Página de " + tituloTxt : "Libro abierto de fieltro",
-          contida: !p.imagen && !capaNueva,
-          texto: p.texto
-        };
-      })
-    };
-    LIBROS.unshift(libro);
-    renderBiblioteca(); renderPanel();
-    reiniciarFormulario();
-    $("conto-exito-texto").textContent = "«" + tituloTxt + "» ya está en la estantería, listo para leer.";
-    $("conto-exito").hidden = false;
-    $("conto-exito").scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "center" });
-    mostrarAviso("«" + tituloTxt + "» añadido a la biblioteca.");
+    var tituloTxt = titulo.value.trim(), autorTxt = autor.value.trim(),
+        descripcion = $("conto-descripcion").value.trim(),
+        sonido = $("conto-sonido").value.trim(),
+        animacion = $("conto-animacion").value,
+        capa = capaNueva, boton = this.querySelector('button[type="submit"]');
+    if (boton) boton.disabled = true;
+    $("conto-error").hidden = true;
+    $("conto-exito").hidden = true;
+    Promise.all(paginas.map(paginaParaServidor)).then(function(imagenes){
+      return pedirServidor("../admin/controladores/insertar.php", {
+        accion: "insertar",
+        titulo: tituloTxt,
+        autores: autorTxt,
+        genero: categoria.value,
+        descripcion: descripcion,
+        sonido: sonido,
+        animacion: animacion,
+        imagenportada: capa || "",
+        paginas: imagenes
+      });
+    }).then(function(resultado){
+      var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
+      var libro = {
+        id: resultado.id,
+        titulo: tituloTxt,
+        autor: autorTxt,
+        genero: categoria.value,
+        descripcion: descripcion,
+        tinta: paleta[tituloTxt.length % paleta.length],
+        animacion: animacion,
+        capa: capa || "recursos/libro-cuento.webp",
+        capaAlt: capa ? "Portada de " + tituloTxt
+                      : "Portada genérica: libro cerrado naranja con una estrella y un corazón",
+        generica: !capa,
+        selos: [[categoria.value, "genero"], ["Nuevo", "novo"],
+                [sonido ? "Con audio" : "Sin audio", sonido ? "audio" : "sem"]],
+        audio: sonido || null,
+        oculto: false, eliminado: false, puedeBorrar: true,
+        numerodepaginas: paginas.length,
+        paginas: paginas.map(function(p){
+          return {
+            img: p.imagen || capa || "recursos/libro-abierto.webp",
+            alt: p.imagen ? "Página de " + tituloTxt : "Libro abierto de fieltro",
+            contida: !p.imagen && !capa,
+            texto: p.texto
+          };
+        })
+      };
+      PANEL_LIBROS = PANEL_LIBROS || [];
+      PANEL_LIBROS.unshift(libro);
+      LIBROS.unshift(libro);
+      renderBiblioteca(); renderPanel();
+      reiniciarFormulario();
+      $("conto-exito-texto").textContent = "«" + tituloTxt +
+        "» guardado en la base de datos (id " + resultado.id + "). Ya está en la estantería.";
+      $("conto-exito").hidden = false;
+      $("conto-exito").scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "center" });
+      mostrarAviso("«" + tituloTxt + "» guardado en la base de datos.");
+    }).catch(function(error){
+      $("conto-error").textContent = error instanceof TypeError
+        ? mensajeSinServidor() : error.message;
+      $("conto-error").hidden = false;
+      $("conto-error").scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "center" });
+    }).then(function(){ if (boton) boton.disabled = false; });
   });
   $("btn-exito-biblioteca").addEventListener("click", function(){ irA("#biblioteca"); });
   $("btn-exito-otro").addEventListener("click", function(){
@@ -1127,6 +1381,7 @@
   /* ---------- Arranque ---------- */
   renderPanel();
   enrutar();
+  restaurarSesion();
   if (vistaActual === "intro" && !sinMovimiento) {
     var intento = video.play();
     if (intento) intento.catch(function(){});

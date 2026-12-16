@@ -141,7 +141,6 @@
           <img class="recurso candado" src="recursos/login-candado.webp" alt="" aria-hidden="true">
           <h1 id="login-titulo" tabindex="-1">Panel del administrador</h1>
         </div>
-        <p class="aviso-demo">Demostración: entra con cualquier usuario y contraseña. Nada se guarda fuera de esta página.</p>
         <form id="form-login" novalidate>
           <div class="campo">
             <label for="login-usuario">Usuario</label>
@@ -172,20 +171,22 @@
           <h1 id="crear-titulo" tabindex="-1">Crear cuenta</h1>
           <p>Para crear tu cuenta necesitas el código de invitación de tu sala.</p>
         </div>
-        <p class="aviso-demo">Demostración: cualquier usuario, contraseña y código sirven. Nada se guarda fuera de esta página.</p>
         <form id="form-crear" novalidate>
           <div class="campo">
             <label for="crear-usuario">Usuario</label>
-            <input id="crear-usuario" type="text" autocomplete="username" placeholder="Elige un usuario">
+            <input id="crear-usuario" type="text" autocomplete="username" placeholder="Elige un usuario" required>
+          </div>
+          <div class="campo">
+            <label for="crear-personas">Nombres de la pareja</label>
+            <input id="crear-personas" type="text" autocomplete="off" placeholder="Ej.: Ana y Luis">
           </div>
           <div class="campo">
             <label for="crear-clave">Contraseña</label>
-            <input id="crear-clave" type="password" autocomplete="new-password" placeholder="Elige una contraseña">
+            <input id="crear-clave" type="password" autocomplete="new-password" placeholder="Elige una contraseña" required>
           </div>
           <div class="campo">
             <label for="crear-codigo">Código de invitación de la sala</label>
-            <input id="crear-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="El código que te dio tu sala">
-            <p class="ayuda">Sin el código no se puede crear la cuenta.</p>
+            <input id="crear-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="El código que te dio tu sala" required>
           </div>
           <p class="error-form" id="crear-error" role="alert" hidden></p>
           <button type="submit" class="btn-imagem btn-registrar" aria-label="Registrar la cuenta y entrar en el panel">
@@ -214,7 +215,7 @@
           <button type="button" class="btn-navy btn-salir" id="btn-salir">Salir</button>
         </div>
       </div>
-      <p class="aviso-demo">Demostración sin servidor: los cuentos que añadas, ocultes o elimines viven solo en esta página y se pierden al recargarla.</p>
+      <p class="aviso-real" id="panel-estado" role="status" aria-live="polite">Cargando los cuentos de la base de datos…</p>
 
       <h2 class="seccion">Cuentos de la biblioteca</h2>
       <p class="seccion-sub" id="panel-contagem" role="status" aria-live="polite"></p>
@@ -249,11 +250,15 @@
             <label for="conto-categoria">Categoría</label>
             <select id="conto-categoria">
               <option>Fantasía</option>
-              <option>Aventura</option>
+              <option>Aventuras</option>
               <option>Animales</option>
               <option>Amistad</option>
               <option>Naturaleza</option>
               <option>Espacio</option>
+              <option>Ciencia ficción</option>
+              <option>Fábula</option>
+              <option>Educativo</option>
+              <option>Misterio</option>
               <option>Otro</option>
             </select>
           </div>
@@ -267,6 +272,14 @@
               <option value="aparecer">Aparecer</option>
             </select>
           </div>
+          </div>
+          <div class="campo">
+            <label for="conto-descripcion">Descripción</label>
+            <textarea id="conto-descripcion" placeholder="De qué trata el cuento, en una o dos frases…"></textarea>
+          </div>
+          <div class="campo">
+            <label for="conto-sonido">Sonido (opcional)</label>
+            <input id="conto-sonido" type="text" autocomplete="off" placeholder="Dirección (URL) del audio del cuento">
           </div>
           <div class="campo">
             <span class="etiqueta" id="etiqueta-capa">Portada (foto o dibujo)</span>
