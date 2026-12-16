@@ -1001,7 +1001,23 @@
        no existe como archivo, así que se usa la primera página. */
     var capa = rutaDeLaBase(fila.imagenportada, "");
     if (!capa && !paginas[0].contida) capa = paginas[0].img;
-    var audio = rutaDeLaBase(fila.sonido, "");
+    /* Narraciones de la página para los cuentos de la base que no
+       traían audio propio (sonido era un nombre suelto sin archivo):
+       el botón Escuchar las reproduce igual que en los 6 conocidos.
+       Si la base trae un sonido de verdad (URL o ruta), ese manda. */
+    var AUDIOS_PAGINA = {
+      "el pequeno explorador": "assets/audios/explorador.mp3",
+      "la tortuga y la liebre": "assets/audios/tortuga.mp3",
+      "el jardin secreto": "assets/audios/jardin.mp3",
+      "mi amigo el dinosaurio": "assets/audios/dinosaurio.mp3",
+      "la nube viajera": "assets/audios/nube.mp3",
+      "el pirata del arcoiris": "assets/audios/pirata.mp3",
+      "la pequena astronauta": "assets/audios/astronauta.mp3",
+      "el misterio del castillo": "assets/audios/castillo.mp3",
+      "el mundo de los animales": "assets/audios/animales.mp3"
+    };
+    var audio = rutaDeLaBase(fila.sonido, "") ||
+                AUDIOS_PAGINA[normalizar(fila.titulo || "")] || "";
     var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
     var selos = [[fila.genero || "Cuento", "genero"]];
     if (audio) selos.push(["Con audio", "audio"]);
