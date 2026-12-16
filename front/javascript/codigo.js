@@ -75,8 +75,10 @@
   var vistaIntro = $("vista-intro"), vistaBiblio = $("vista-biblioteca"),
       vistaLogin = $("vista-login"), vistaCrear = $("vista-crear"), vistaPanel = $("vista-panel");
   var vistaActual = "intro", libroActual = null, sesion = null;
-  /* Los 6 cuentos de la portada pública; al entrar en el panel se
-     sustituyen por la lista real de la base de datos (listar.php). */
+  /* Los 6 cuentos conocidos de la página (portada, páginas y audio
+     propios); al cargar, la lista real de la base de datos (listar.php)
+     los sustituye sin duplicar: esos 6 conservan sus recursos y los
+     demás vienen con portada, descripción, sonido y páginas de la base. */
   var LIBROS_MUESTRA = LIBROS, PANEL_LIBROS = null, cargandoCuentos = null;
 
   /* ---------- Aviso ---------- */
@@ -97,7 +99,6 @@
   /* ---------- Intro animada ---------- */
   var video = $("video-intro"), introFinal = $("intro-final"), bloqueTitulo = $("bloque-titulo"),
       btnSaltar = $("btn-saltar"), btnRepetir = $("btn-repetir"),
-      indicadorBajar = $("indicador-bajar"),
       sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       tituloMostrado = false;
 
@@ -114,7 +115,6 @@
     bloqueTitulo.setAttribute("aria-hidden", "false");
     btnSaltar.hidden = true;
     btnRepetir.hidden = false;
-    indicadorBajar.hidden = false;
   }
   /* Primero la intro entera: el título y el botón ¡Empezar! solo entran
      cuando el vídeo termina (o al pulsar «Saltar intro»). Sin respaldos
@@ -145,7 +145,6 @@
     bloqueTitulo.classList.remove("visible");
     bloqueTitulo.setAttribute("aria-hidden", "true");
     btnRepetir.hidden = true;
-    indicadorBajar.hidden = true;
     btnSaltar.hidden = false;
     try { video.currentTime = 0; } catch (e) { /* idem */ }
     var intento = video.play();
@@ -153,7 +152,6 @@
     if (intento) intento.catch(function(){});
   });
   $("btn-empezar").addEventListener("click", function(){ irA("#biblioteca"); });
-  indicadorBajar.addEventListener("click", function(){ irA("#biblioteca"); });
   $("btn-portada").addEventListener("click", function(){ irA("#"); });
 
   if (sinMovimiento) {
@@ -251,6 +249,14 @@
     var e = el("bc-estampa" + (contida ? " contida" : ""));
     var i = document.createElement("img");
     i.src = img; i.alt = alt || ""; i.draggable = false;
+    /* Si la imagen de la base no existe como archivo (p. ej. una
+       página sin foto subida), se pone el libro de fieltro en su lugar
+       en vez de dejar la imagen rota. */
+    i.onerror = function(){
+      i.onerror = null;
+      e.classList.add("contida");
+      i.src = "recursos/libro-abierto.webp";
+    };
     if (animacion) i.setAttribute("data-animacion", animacion);
     e.appendChild(i);
     return e;
@@ -898,72 +904,123 @@
   $("btn-salir").addEventListener("click", function(){
     function salir(){
       sesion = null;
-      PANEL_LIBROS = null;
       panelError = "";
-      LIBROS = LIBROS_MUESTRA.filter(function(l){ return !l.eliminado; });
+      /* La estantería pública sigue con los cuentos reales de la base;
+         solo se pierde el puede_borrar de la cuenta que salió. */
+      LIBROS.forEach(function(l){ l.puedeBorrar = false; });
       actualizarSesionUI();
       renderBiblioteca(); renderPanel();
       irA("#");
       mostrarAviso("Sesión cerrada. Hasta pronto.");
+      cargarCuentosDelServidor();
     }
     pedirServidor("../admin/controladores/login.php", { accion: "salir" }).then(salir, salir);
   });
-  /* Si la sesión PHP sigue viva al recargar, el panel vuelve solo. */
+  /* Al abrir, la biblioteca pública carga los cuentos reales de la
+     base (listar.php lee sin sesión). Si la sesión PHP sigue viva al
+     recargar, el panel vuelve solo. */
   function restaurarSesion(){
     pedirServidor("../admin/controladores/login.php", { accion: "sesion" }).then(function(r){
-      if (!r || !r.usuario) return;
-      sesion = { usuario: r.usuario };
-      actualizarSesionUI();
-      if (location.hash === "#admin" || location.hash === "#admin/panel") enrutar();
-      else cargarCuentosDelServidor();
-    }).catch(function(){ /* sin servidor PHP: la biblioteca pública sigue igual */ });
+      if (r && r.usuario) {
+        sesion = { usuario: r.usuario };
+        actualizarSesionUI();
+        if (location.hash === "#admin" || location.hash === "#admin/panel") enrutar();
+      }
+      cargarCuentosDelServidor();
+    }).catch(function(){
+      /* Sin respuesta de sesión se intenta igualmente la lista pública;
+         si tampoco hay servidor PHP, quedan los cuentos de la página. */
+      cargarCuentosDelServidor();
+    });
   }
 
-  /* listar.php devuelve id, título, autores, número de páginas, género y
-     si esta cuenta puede borrarlo. Para los cuentos conocidos se aprovecha
-     la portada, las páginas y el audio que ya trae la página; para los
-     demás se usa la portada de fieltro hasta que el PHP devuelva más datos. */
+  /* listar.php lee sin sesión (biblioteca pública) y devuelve id,
+     título, autores, número de páginas, descripción, género, sonido,
+     animación, portada y las páginas ordenadas; con sesión, además
+     puede_borrar. Los 6 cuentos conocidos conservan la portada, las
+     páginas y el audio que ya trae la página; los demás usan lo que
+     viene de la base de datos. */
+  function rutaDeLaBase(valor, carpeta){
+    var v = typeof valor === "string" ? valor.trim() : "";
+    if (!v) return "";
+    if (/^data:(image|audio)\//i.test(v)) return v;
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v) || v.indexOf("//") === 0) return "";
+    if (v.indexOf("/") >= 0) return v;
+    /* Nombre suelto guardado en la base (p. ej. la foto de una página):
+       vive en la carpeta indicada del proyecto. */
+    return carpeta ? carpeta + v : "";
+  }
   function libroDesdeServidor(fila){
     var existente = null;
-    LIBROS_MUESTRA.concat(LIBROS).forEach(function(l){
+    LIBROS_MUESTRA.forEach(function(l){
       if (existente) return;
-      if (String(l.id) === String(fila.id) ||
-          (normalizar(l.titulo) === normalizar(fila.titulo || "") &&
-           normalizar(l.autor) === normalizar(fila.autores || ""))) existente = l;
+      var yaAsignado = typeof l.id === "number" && String(l.id) !== String(fila.id);
+      if (!yaAsignado &&
+          normalizar(l.titulo) === normalizar(fila.titulo || "") &&
+          normalizar(l.autor) === normalizar(fila.autores || "")) existente = l;
     });
     var n = parseInt(fila.numerodepaginas, 10);
     if (isNaN(n) || n < 1) n = 1;
+    var animaciones = ["flotar", "saltar", "girar", "aparecer"];
+    var animacion = animaciones.indexOf(fila.animacion) >= 0 ? fila.animacion : "";
     if (existente) {
       existente.id = fila.id;
       existente.titulo = fila.titulo;
       existente.autor = fila.autores;
       if (fila.genero) existente.genero = fila.genero;
+      if (fila.descripcion) existente.descripcion = fila.descripcion;
+      if (animacion) existente.animacion = animacion;
       existente.numerodepaginas = n;
       existente.puedeBorrar = !!fila.puede_borrar;
       existente.eliminado = false;
       return existente;
     }
-    var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
-    var paginas = [];
-    for (var i = 0; i < Math.min(n, 100); i++) {
+    var paginas = (Array.isArray(fila.paginas) ? fila.paginas.slice() : [])
+      .sort(function(a, b){
+        return (parseInt(a.numero_pagina, 10) || 0) -
+               (parseInt(b.numero_pagina, 10) || 0);
+      })
+      .map(function(pagina, i){
+        var img = rutaDeLaBase(pagina && pagina.imagen, "../imagenes/");
+        return {
+          img: img || "recursos/libro-abierto.webp",
+          alt: img ? "Página de " + (fila.titulo || "cuento")
+                   : "Libro abierto de fieltro",
+          contida: !img,
+          texto: i === 0 ? (fila.descripcion || "") : ""
+        };
+      });
+    if (!paginas.length) {
       paginas.push({ img: "recursos/libro-abierto.webp",
-                     alt: "Libro abierto de fieltro", contida: true, texto: "" });
+                     alt: "Libro abierto de fieltro", contida: true,
+                     texto: fila.descripcion || "" });
     }
+    /* La portada de la base solo vale si es una imagen de verdad
+       (data URL, URL o ruta); un nombre suelto tipo «portada1.jpg»
+       no existe como archivo, así que se usa la primera página. */
+    var capa = rutaDeLaBase(fila.imagenportada, "");
+    if (!capa && !paginas[0].contida) capa = paginas[0].img;
+    var audio = rutaDeLaBase(fila.sonido, "");
+    var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
+    var selos = [[fila.genero || "Cuento", "genero"]];
+    if (audio) selos.push(["Con audio", "audio"]);
     return {
       id: fila.id, titulo: fila.titulo, autor: fila.autores,
-      genero: fila.genero || "", tinta: paleta[(fila.titulo || "").length % paleta.length],
-      capa: "recursos/libro-cuento.webp",
-      capaAlt: "Portada genérica: libro cerrado naranja con una estrella y un corazón",
-      generica: true, selos: [[fila.genero || "Cuento", "genero"]],
-      audio: null, oculto: false, eliminado: false,
+      genero: fila.genero || "", descripcion: fila.descripcion || "",
+      animacion: animacion,
+      tinta: paleta[(fila.titulo || "").length % paleta.length],
+      capa: capa || "recursos/libro-cuento.webp",
+      capaAlt: capa ? "Portada de " + (fila.titulo || "cuento")
+                    : "Portada genérica: libro cerrado naranja con una estrella y un corazón",
+      generica: !capa, selos: selos,
+      audio: audio || null, oculto: false, eliminado: false,
       numerodepaginas: n, puedeBorrar: !!fila.puede_borrar, paginas: paginas
     };
   }
   function cargarCuentosDelServidor(){
-    if (!sesion) return Promise.resolve(false);
     if (cargandoCuentos) return cargandoCuentos;
-    panelError = "";
-    renderPanel();
+    if (sesion) { panelError = ""; renderPanel(); }
     cargandoCuentos = pedirServidor("../admin/controladores/listar.php").then(function(filas){
       if (!Array.isArray(filas)) throw new Error("El servidor no devolvió la lista de cuentos.");
       PANEL_LIBROS = filas.map(libroDesdeServidor);
@@ -971,16 +1028,18 @@
       renderBiblioteca(); renderPanel();
       return true;
     }).catch(function(error){
-      if (error.estado === 401) {
+      if (error.estado === 401 && sesion) {
         sesion = null; PANEL_LIBROS = null;
         actualizarSesionUI(); renderPanel();
         mostrarAviso("La sesión terminó. Entra otra vez en el panel.");
         if (vistaActual === "panel") irA("#admin");
-      } else {
+      } else if (sesion) {
         panelError = error instanceof TypeError ? mensajeSinServidor() : error.message;
         renderPanel();
         mostrarAviso(panelError);
       }
+      /* Sin sesión y sin servidor PHP, la estantería pública se queda
+         con los cuentos que ya trae la página, sin avisos. */
       return false;
     }).then(function(r){ cargandoCuentos = null; return r; });
     return cargandoCuentos;
