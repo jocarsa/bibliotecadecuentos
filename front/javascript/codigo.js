@@ -782,14 +782,20 @@
     return true;
   }
   /* Habla con los controladores PHP que ya trae el proyecto. Sin datos
-     es una petición GET; con datos, POST en JSON, siempre con la sesión. */
+     es una petición GET; con datos, POST en JSON (o FormData cuando
+     va un archivo de audio), siempre con la sesión. */
   function pedirServidor(ruta, datos){
     var opciones = { credentials: "same-origin",
                      headers: { "Accept": "application/json" } };
     if (datos !== undefined) {
       opciones.method = "POST";
-      opciones.headers["Content-Type"] = "application/json";
-      opciones.body = JSON.stringify(datos);
+      if (typeof FormData !== "undefined" && datos instanceof FormData) {
+        /* El navegador pone el Content-Type multipart con su límite. */
+        opciones.body = datos;
+      } else {
+        opciones.headers["Content-Type"] = "application/json";
+        opciones.body = JSON.stringify(datos);
+      }
     }
     return fetch(ruta, opciones).then(function(respuesta){
       return respuesta.json().catch(function(){ return {}; }).then(function(cuerpo){
@@ -996,18 +1002,21 @@
     var lista = $("lista-admin"), estado = $("panel-estado");
     lista.innerHTML = "";
     if (!sesion) {
+      estado.hidden = false;
       estado.textContent = "Entra con tu cuenta para cargar los cuentos de la base de datos.";
       $("panel-contagem").textContent = "";
       $("panel-vazio").hidden = true;
       return;
     }
     if (PANEL_LIBROS === null) {
+      estado.hidden = false;
       estado.textContent = panelError || "Cargando los cuentos de la base de datos…";
       $("panel-contagem").textContent = panelError ? "" : "Cargando…";
       $("panel-vazio").hidden = true;
       return;
     }
-    estado.textContent = "✓ Conectado a la base de datos: los cuentos que añadas o elimines se guardan de verdad.";
+    estado.textContent = "";
+    estado.hidden = true;
     $("panel-contagem").textContent = PANEL_LIBROS.length === 0
       ? "Todavía no hay cuentos."
       : PANEL_LIBROS.length + (PANEL_LIBROS.length === 1 ? " cuento" : " cuentos") +
@@ -1314,8 +1323,9 @@
     if (boton) boton.disabled = true;
     $("conto-error").hidden = true;
     $("conto-exito").hidden = true;
+    var archivoAudio = $("conto-audio").files[0] || null;
     Promise.all(paginas.map(paginaParaServidor)).then(function(imagenes){
-      return pedirServidor("../admin/controladores/insertar.php", {
+      var datosCuento = {
         accion: "insertar",
         titulo: tituloTxt,
         autores: autorTxt,
@@ -1325,8 +1335,22 @@
         animacion: animacion,
         imagenportada: capa || "",
         paginas: imagenes
+      };
+      if (!archivoAudio) {
+        return pedirServidor("../admin/controladores/insertar.php", datosCuento);
+      }
+      /* Con archivo de audio va FormData: el insertar.php lo guarda
+         en la carpeta audios/ y graba su ruta en la base. */
+      var formulario = new FormData();
+      Object.keys(datosCuento).forEach(function(clave){
+        formulario.append(clave, clave === "paginas"
+          ? JSON.stringify(datosCuento[clave]) : datosCuento[clave]);
       });
+      formulario.append("audio", archivoAudio);
+      return pedirServidor("../admin/controladores/insertar.php", formulario);
     }).then(function(resultado){
+      /* El audio subido manda: su ruta viene en la respuesta. */
+      if (resultado && resultado.sonido) sonido = resultado.sonido;
       var paleta = ["#245846", "#813e30", "#354e70", "#6e4761", "#765327"];
       var libro = {
         id: resultado.id,
