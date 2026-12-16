@@ -621,17 +621,25 @@
       height:100svh;min-height:0;
       display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
       padding:0 20px;
-      background:linear-gradient(160deg,#f2e0c8,#f7ecda 60%,#f1e2cb);
+      /* Fundo na cor das bordas do vídeo (mais escuro à esquerda,
+         creme à direita, como no fotograma final) para a caixa do
+         vídeo se fundir com a página, sem moldura nem sombra. */
+      background:linear-gradient(90deg,#e6d1b7 0%,#efe0c9 38%,#f5ead6 72%,#f6eedb 100%);
     }
     .intro__video{
       inset:auto;left:50%;top:50%;
-      width:min(100%,calc(var(--video-h)*1.5));height:var(--video-h);
+      /* Um pouco mais largo que o ecrã: as bordas laterais da caixa
+         ficam fora da vista e o que resta dissolve-se na máscara. */
+      width:min(108%,calc(var(--video-h)*1.62));height:var(--video-h);
       object-fit:cover;object-position:25% 42%;
+      border:0;box-shadow:none;background:transparent;
       transform:translate(-50%,-50%);
       transition:top .85s ease,transform .85s ease;
-      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 36px,#000 calc(100% - 56px),transparent 100%),linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+      /* Dissolução larga em todas as bordas (antes 20–56px, curta
+         demais: via-se o retângulo como uma sombra à volta). */
+      -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 64px,#000 calc(100% - 76px),transparent 100%),linear-gradient(90deg,transparent 0,#000 58px,#000 calc(100% - 58px),transparent 100%);
       -webkit-mask-composite:source-in;
-      mask-image:linear-gradient(180deg,transparent 0,#000 36px,#000 calc(100% - 56px),transparent 100%),linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+      mask-image:linear-gradient(180deg,transparent 0,#000 64px,#000 calc(100% - 76px),transparent 100%),linear-gradient(90deg,transparent 0,#000 58px,#000 calc(100% - 58px),transparent 100%);
       mask-composite:intersect;
     }
     .intro.titulo-visivel .intro__video,
